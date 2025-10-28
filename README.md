@@ -1,1 +1,1 @@
-# mazzaly_frontend
+# Mazzaly

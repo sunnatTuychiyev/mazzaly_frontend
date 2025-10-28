@@ -1,0 +1,62 @@
+
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Merriweather:wght@300;400;700&display=swap');
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --background: 0 0% 100%;
+    --foreground: 120 15% 15%;
+
+    --card: 0 0% 100%;
+    --card-foreground: 120 15% 15%;
+
+    --popover: 0 0% 100%;
+    --popover-foreground: 120 15% 15%;
+
+    --primary: 114 45% 38%;
+    --primary-foreground: 60 10% 98%;
+
+    --secondary: 45 89% 54%;
+    --secondary-foreground: 60 10% 98%;
+
+    --muted: 45 70% 94%;
+    --muted-foreground: 120 10% 40%;
+
+    --accent: 45 89% 54%;
+    --accent-foreground: 120 15% 15%;
+
+    --destructive: 0 84.2% 60.2%;
+    --destructive-foreground: 60 10% 98%;
+
+    --border: 120 15% 85%;
+    --input: 120 15% 85%;
+    --ring: 114 45% 38%;
+
+    --radius: 0.5rem;
+  }
+
+  * {
+    @apply border-border;
+  }
+
+  body {
+    @apply bg-white text-foreground font-sans;
+  }
+
+  h1, h2, h3, h4, h5, h6 {
+    @apply font-serif font-bold;
+  }
+}
+
+@layer components {
+  .recipe-card {
+    @apply transition-all duration-300 hover:scale-[1.02] hover:shadow-lg;
+  }
+  
+  .category-pill {
+    @apply px-3 py-1 rounded-full text-xs font-medium transition-colors;
+  }
+}
