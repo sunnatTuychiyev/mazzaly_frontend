@@ -6,7 +6,6 @@ const SCROLL_KEY = "index_scroll_y";
 export const useScrollRestoration = () => {
   const location = useLocation();
 
-  // Scroll pozitsiyani saqlash
   useEffect(() => {
     const saveScroll = () => {
       if (location.pathname === "/") {
@@ -18,7 +17,6 @@ export const useScrollRestoration = () => {
     return () => window.removeEventListener("scroll", saveScroll);
   }, [location]);
 
-  // Scroll pozitsiyani tiklash
   useEffect(() => {
     if (location.pathname === "/") {
       const savedY = sessionStorage.getItem(SCROLL_KEY);

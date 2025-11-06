@@ -1,4 +1,3 @@
-// src/components/LanguageSelector.tsx
 import { useEffect, useState } from "react";
 import Cookies from "js-cookie";
 import { useTranslation } from "@/contexts/TranslationContext";
@@ -19,7 +18,7 @@ const LanguageModal = () => {
     Cookies.set("language", lang, { expires: 365 });
     setLanguage(lang);
     setShow(false);
-    window.location.reload(); // reload qilish shart bo‘lishi mumkin
+    window.location.reload();
   };
 
   if (!show) return null;

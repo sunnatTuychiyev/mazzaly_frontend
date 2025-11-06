@@ -20,7 +20,7 @@ const NutritionExpertsPage = () => {
         <span className="text-black">...</span>
       </h1>
     </div>
-     {/* 👇 Mobil pastki navbar */}
+     {/* Mobil pastki navbar */}
       <MobileBottomNavbar />
     </div>
   );

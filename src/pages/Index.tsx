@@ -27,8 +27,6 @@ const Index = () => {
   const navigate = useNavigate();
   const { data: rawRecipes = [], isLoading, error } = useRecipeCards();
 
-  // Удалили loaderRef, так как он больше не нужен для кнопки
-
   const [shuffledRecipes, setShuffledRecipes] = useState<Recipe[]>([]);
   const [filteredRecipes, setFilteredRecipes] = useState<Recipe[]>([]);
   const [visibleRecipes, setVisibleRecipes] = useState<Recipe[]>([]);
@@ -116,7 +114,6 @@ const Index = () => {
     navigate({ search: params.toString() }, { replace: true });
   };
 
-  // Эта функция теперь вызывается по клику на кнопку
   const loadMoreRecipes = useCallback(() => {
     if (isFetchingMore || visibleRecipes.length >= filteredRecipes.length)
       return;
@@ -128,14 +125,14 @@ const Index = () => {
         ...filteredRecipes.slice(prev.length, prev.length + ITEMS_PER_LOAD),
       ]);
       setIsFetchingMore(false);
-    }, 400); // Небольшая задержка для имитации загрузки
+    }, 400);
   }, [filteredRecipes, visibleRecipes, isFetchingMore]);
 
   return (
     <div className="min-h-screen bg-white pb-20">
       <Navbar />
       <div className="container px-4 py-8">
-        {/* 🔍 Search & Filter - mobile */}
+        {/* Search & Filter - mobile */}
         <div className="flex gap-2 max-w-md mx-auto mb-6 md:hidden">
           <Link
             to="/search-by-ingredients"
@@ -161,18 +158,9 @@ const Index = () => {
           )}
         </div>
 
-        {/* 🖼 Banner */}
-        {/* <div className="bg-gray-400 rounded-lg md:w-[90%] w-full md:h-96 h-64 mb-8 md:mx-auto">
-          <img
-            src="/banner.jpg"
-            alt="Banner"
-            className="w-full object-fill rounded-lg h-full"
-          />
-        </div> */}
-
         <SimpleBannerCarousel />
 
-        {/* 🗂 Category filter - desktop */}
+        {/* Category filter - desktop */}
         <div className="md:block hidden">
           <CategoryFilter
             selectedCategory={selectedCategory}
@@ -180,7 +168,7 @@ const Index = () => {
           />
         </div>
 
-        {/* 🌱 Healthy banner */}
+        {/* Healthy banner */}
         {selectedCategory?.toLowerCase() ===
           (language === "uz"
             ? "sog‘lom ovqat"
@@ -193,11 +181,11 @@ const Index = () => {
           </div>
         )}
 
-        {/* 📦 Recipe grid */}
+        {/* Recipe grid */}
         {error ? (
           <div className="text-center py-16">
-            <h2 className="text-xl font-medium mb-2">{t("home.error")}</h2>
-            <p className="text-muted-foreground">{t("home.errorDesc")}</p>
+            <h2 className="text-xl font-medium mb-2">{t("home.noRecipes")}</h2>
+            <p className="text-muted-foreground">{t("home.noRecipesDesc")}</p>
           </div>
         ) : isLoading ? (
           <div className="text-center py-16">
@@ -218,7 +206,6 @@ const Index = () => {
               ))}
             </div>
 
-            {/* Кнопка "Показать еще" вместо бесконечной прокрутки */}
             {visibleRecipes.length < filteredRecipes.length && (
               <div className="text-center py-10">
                 <Button
@@ -239,7 +226,7 @@ const Index = () => {
         )}
       </div>
 
-      {/* 📱 Mobile filter modal */}
+      {/* Mobile filter modal */}
       <Dialog open={isModalOpen} onOpenChange={setIsModalOpen}>
         <DialogContent className="sm:max-w-md max-h-[90vh] overflow-hidden">
           <DialogHeader>
@@ -247,7 +234,6 @@ const Index = () => {
           </DialogHeader>
 
           <div className="my-8 mx-4 h-[60vh] overflow-y-auto">
-            {/* "Hammasi" tugmasi */}
             <Button
               onClick={() => {
                 setSelectedCategory(null);
@@ -260,7 +246,6 @@ const Index = () => {
               {t("home.all")}
             </Button>
 
-            {/* 2 ustunli category tugmalar */}
             <div className="grid grid-cols-2 gap-2">
               {localizedCategories.map((category, idx) => (
                 <Button

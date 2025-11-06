@@ -40,7 +40,7 @@ const CategoryFilter = ({
 
           {localizedCategories.map((category, idx) => (
             <Button
-              key={`${category}-${idx}`} // ✅ теперь уникально
+              key={`${category}-${idx}`}
               onClick={() => onSelectCategory(category)}
               variant={selectedCategory === category ? "default" : "outline"}
               size="lg"

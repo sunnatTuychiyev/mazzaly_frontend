@@ -187,7 +187,7 @@ const RecipeCard = ({ recipe }: RecipeCardProps) => {
     servings,
     subscription_plan,
     healthy,
-    author, // ⬅️ author dan foydalanamiz
+    author,
   } = recipe;
 
   const isHealthyRecipe = healthy;
@@ -212,7 +212,7 @@ const RecipeCard = ({ recipe }: RecipeCardProps) => {
       onClick={() => navigate(`/recipe/${id}`)}
     >
       <div className="w-full md:h-[300px] h-[250px] overflow-hidden flex-shrink-0 relative">
-        {/* ⬇️ AUTHOR BADGE — TOP-LEFT */}
+        {/* AUTHOR BADGE — TOP-LEFT */}
         {author?.name && (
           <div className="absolute left-2 top-2 z-20">
             <span
@@ -224,7 +224,7 @@ const RecipeCard = ({ recipe }: RecipeCardProps) => {
           </div>
         )}
 
-        {/* Mavjud TOP-RIGHT plan badge */}
+        {/* TOP-RIGHT plan badge */}
         {plan !== "standard" && (
           <Badge
             className={`absolute top-2 right-2 px-2 py-1 text-xs font-semibold rounded-full

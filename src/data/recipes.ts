@@ -33,7 +33,6 @@ export interface Recipe {
 
 const BACKEND_API = import.meta.env.VITE_LOCAL_API_URL || "https://api.mazzaly.uz/api";
 
-// getLanguage funksiyasini eksport qilamiz
 export const getLanguage = (): string => {
   const cookies = document.cookie.split(';').reduce((acc, cookie) => {
     const [name, value] = cookie.trim().split('=');
@@ -42,7 +41,7 @@ export const getLanguage = (): string => {
   }, {} as Record<string, string>);
 
   const lang = cookies['language'] || 'uz';
-  return ['uz', 'en', 'ru'].includes(lang) ? lang : 'uz';
+  return ['uz', 'ru'].includes(lang) ? lang : 'uz';
 };
 
 export const getUserSubscriptionPlan = (): "standard" | "healthy" | "premium" | null => {

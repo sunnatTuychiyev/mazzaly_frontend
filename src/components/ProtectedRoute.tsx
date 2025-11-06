@@ -71,7 +71,6 @@ const ProtectedRoute = ({ children, requireSubscription, probeUrl }: Props) => {
       }
       try {
         const lang = Cookies.get("language") || "uz";
-        // probe: real backend ruxsati — 200 => allowed
         const res = await authFetch(`${probeUrl}?lang=${lang}`, { method: "GET" });
         if (!mounted) return;
         setAllowedByProbe(res.ok);
@@ -86,10 +85,8 @@ const ProtectedRoute = ({ children, requireSubscription, probeUrl }: Props) => {
     return () => {
       mounted = false;
     };
-    // token yoki path o‘zgarsa qayta tekshiradi
   }, [token, location.pathname, requireSubscription, probeUrl]);
 
-  // Token yo‘q — login sahifasiga
   if (!token) {
     return (
       <Navigate
@@ -100,12 +97,10 @@ const ProtectedRoute = ({ children, requireSubscription, probeUrl }: Props) => {
     );
   }
 
-  // Agar subscription talab qilinmasa — bevosita o‘tkazamiz
   if (!requireSubscription || requireSubscription.length === 0) {
     return <>{children}</>;
   }
 
-  // Agar probe yo‘q bo‘lsa, eski cookie rejasiga qaraymiz (fallback)
   if (!probeUrl) {
     const plan = getSubscriptionPlan();
     if (!requireSubscription.includes(plan)) {
@@ -120,7 +115,6 @@ const ProtectedRoute = ({ children, requireSubscription, probeUrl }: Props) => {
     return <>{children}</>;
   }
 
-  // Probe bor — avval tekshirish tugashini kutamiz
   if (checking || allowedByProbe === null) {
     return (
       <div className="min-h-screen flex items-center justify-center text-muted-foreground">

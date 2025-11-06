@@ -496,7 +496,6 @@ const SearchByIngredientsPage = () => {
     }
   }, [location.search]);
 
-  // ✅ Moslashuvchan filtr
   const filterRecipes = useCallback(
     (ingredients: string[]) => {
       if (isLoading || allRecipes.length === 0) return [];
@@ -658,7 +657,8 @@ const SearchByIngredientsPage = () => {
 
         <div className="mt-10">
           <h2 className="text-2xl font-serif font-bold mb-6 text-center">
-            {isLoading ? t.loading : t.recipesFound(filteredRecipes.length)}
+            {/* {isLoading ? t.loading : t.recipesFound(filteredRecipes.length)} */}
+            {isLoading && t.loading}
           </h2>
 
           {!isLoading && visibleRecipes.length > 0 ? (

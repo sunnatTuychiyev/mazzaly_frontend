@@ -85,8 +85,6 @@
 //   } catch { return null; }
 // };
 
-
-// src/data/mealPlans.ts
 import { authFetch } from "@/utils/auth";
 import { getLanguage } from "@/contexts/TranslationContext";
 import { format } from "date-fns";
@@ -95,8 +93,8 @@ export type MealType = "breakfast" | "lunch" | "dinner";
 
 export interface MealPlanItem {
   id: number;
-  date: string;       // "YYYY-MM-DD"
-  time: string;       // "HH:mm"
+  date: string;
+  time: string;
   type: MealType;
   recipe?: { id: number; name: string } | null;
   custom_meal?: string | null;
@@ -105,7 +103,6 @@ export interface MealPlanItem {
 const BACKEND_API =
   import.meta.env.VITE_LOCAL_API_URL || "https://api.mazzaly.uz/api";
 
-/** Har xil shakldagi (type/meal_type/slot/til) qiymatlarni normalize qiladi */
 const normalizeMealType = (v: unknown): MealType => {
   const s = String(v ?? "").toLowerCase().trim();
 
@@ -126,7 +123,7 @@ const normalizeMealType = (v: unknown): MealType => {
   return "breakfast";
 };
 
-/** API → UI mapping */
+/** API => UI mapping */
 const mapFromApi = (r: any): MealPlanItem => {
   const typeRaw = r?.type ?? r?.meal_type ?? r?.slot ?? r?.category;
   const recipe =
@@ -135,7 +132,6 @@ const mapFromApi = (r: any): MealPlanItem => {
       ? { id: Number(r.recipe_id), name: String(r.recipe_name) }
       : null);
 
-  // ✅ YANGI: faqat scheduled_time dan mahalliy vaqtni olamiz
   let time = "";
   if (r?.scheduled_time) {
     try {
@@ -169,7 +165,7 @@ export const fetchMealPlans = async (): Promise<MealPlanItem[]> => {
 
 type CreatePayload = {
   date: string;
-  time: string; // "HH:mm"
+  time: string;
   type: MealType;
   recipe_id: number | null;
   custom_meal: string | null;
@@ -181,7 +177,7 @@ export const createMealPlan = async (
   const lang = getLanguage();
   const body = {
     date: payload.date,
-    time: payload.time, // ✅ hech qanday vaqt manipulyatsiyasi yo‘q
+    time: payload.time,
     type: payload.type,
     meal_type: payload.type,
     recipe_id: payload.recipe_id,

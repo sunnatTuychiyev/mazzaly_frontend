@@ -194,7 +194,6 @@ export const fetchShoppingList = async (): Promise<ShoppingListItem[]> => {
     })) as ShoppingListItem[];
   } catch (e) {
     console.error(e);
-    // xatoda ham fallback
     FALLBACK_MODE = true;
     return readLS();
   }
@@ -226,7 +225,7 @@ export const createShoppingListItem = async (
 
     if (res.status === 403) {
       FALLBACK_MODE = true;
-      return await createShoppingListItem(item); // qayta - endi LS ga tushadi
+      return await createShoppingListItem(item);
     }
     if (!res.ok) {
       const errorText = await res.text().catch(() => "");
@@ -244,7 +243,6 @@ export const createShoppingListItem = async (
   } catch (e) {
     console.error(e);
     FALLBACK_MODE = true;
-    // LS bilan davom
     const list = readLS();
     const newItem: ShoppingListItem = {
       id: nextId(),
@@ -346,7 +344,6 @@ export const deleteShoppingListItem = async (id: number) => {
 export const addRecipeIngredients = async (recipeId: number) => {
   try {
     if (FALLBACK_MODE) {
-      // Backend yopiq bo'lsa, retseptdan ingredientlarni olib LS ga qo'shamiz
       const recipe = await getRecipeById(String(recipeId));
       if (!recipe || (recipe as any).error) return false;
 
@@ -378,7 +375,7 @@ export const addRecipeIngredients = async (recipeId: number) => {
 
     if (res.status === 403) {
       FALLBACK_MODE = true;
-      return await addRecipeIngredients(recipeId); // LS varianti
+      return await addRecipeIngredients(recipeId);
     }
     if (!res.ok) {
       const errorText = await res.text().catch(() => "");
@@ -389,7 +386,6 @@ export const addRecipeIngredients = async (recipeId: number) => {
   } catch (e) {
     console.error(e);
     FALLBACK_MODE = true;
-    // LS varianti
     const recipe = await getRecipeById(String(recipeId));
     if (!recipe || (recipe as any).error) return false;
 

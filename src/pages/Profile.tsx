@@ -24,13 +24,15 @@ import MobileBottomNavbar from "@/components/MobileBottomNavbar";
 const Profile = () => {
   const navigate = useNavigate();
   const location = useLocation();
+  const username = Cookies.get("username");
+  console.log(username);
   const { language, setLanguage, t } = useTranslation();
   const [email, setEmail] = useState<string>("");
   const [name, setName] = useState<string>("");
   const subscriptionError = (location.state as { subscriptionError?: boolean })
     ?.subscriptionError;
 
-  const handleChangeLanguage = (lang: "en" | "ru" | "uz") => {
+  const handleChangeLanguage = (lang: "ru" | "uz") => {
     setLanguage(lang);
   };
 
@@ -75,8 +77,7 @@ const Profile = () => {
       color: "border-muted-foreground/50",
       buttonVariant: "outline" as const,
       buttonText: "Current Plan",
-      buttonClass:
-        "bg-background text-muted-foreground border-muted-foreground/50",
+      buttonClass: "bg-background text-muted-foreground border-muted-foreground/50",
     },
     {
       name: "Standard",
@@ -111,8 +112,7 @@ const Profile = () => {
       color: "border-amber-500 ring-2 ring-amber-500/20",
       buttonVariant: "default" as const,
       buttonText: "Upgrade Now",
-      buttonClass:
-        "bg-gradient-to-r from-amber-500 to-yellow-500 text-white hover:from-amber-600 hover:to-yellow-600 shadow-lg",
+      buttonClass: "bg-gradient-to-r from-amber-500 to-yellow-500 text-white hover:from-amber-600 hover:to-yellow-600 shadow-lg",
     },
   ];
 
@@ -128,7 +128,7 @@ const Profile = () => {
       <div className="border-b border-border">
         <div className="container px-4 py-4 pb-0 flex justify-between items-center">
           <div className="profile-gmail text-lg font-semibold">
-            {name ? `Hello, ${name}` : "Loading..."}
+            {name ? `${t("profile.hello")} ${name}!` : "Loading..."}
           </div>
           <Select defaultValue={language} onValueChange={handleChangeLanguage}>
             <SelectTrigger className="w-40">
@@ -142,7 +142,7 @@ const Profile = () => {
           </Select>
         </div>
         <div className="container px-4 pb-1">
-          <p className="text-sm text-muted-foreground">Email: {email}</p>
+          <p className="text-sm text-muted-foreground">{t("profile.email")}: {email}</p>
         </div>
         <div className="container px-4 flex justify-between">
           <Button

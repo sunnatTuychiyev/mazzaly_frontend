@@ -549,7 +549,6 @@
 //   return context;
 // };
 
-// src/contexts/TranslationContext.tsx
 import React, {
   createContext,
   useContext,
@@ -630,6 +629,8 @@ const translations = {
 
     // Shopping List
     "profile.recommended": "Tafsiya etilgan",
+    "profile.email": "Email",
+    "profile.hello": "Salom, ",
     "plan.week": "Barcha rejalar 7 kunlik bepul sinov muddatini oz ichiga oladi. Istalgan vaqtda bekor qiling.",
     "profile.choosePlan": "Rejani tanlang",
     "profile.description": "Tavsifi",
@@ -775,6 +776,8 @@ const translations = {
 
     // Recipe
     "profile.recommended": "Рекомендуется",
+    "profile.email": "Электронная почта",
+    "profile.hello": "Привет, ",
     "recipe.back": "Назад",
     "recipe.healthy": "Здоровый Рецепт",
     "recipe.nutrition": "Пищевая Информация (на порцию)",
@@ -874,7 +877,7 @@ const translations = {
     "recipeCard.accessDenied": "Доступ запрещен",
     "recipeCard.accessDeniedDesc": "Этот функционал доступен только для подписчиков {{plan}}. Пожалуйста, оформите подписку, чтобы просмотреть.",
 
-    // --- Common (qo‘shimcha) ---
+    // --- Common ---
     "common.select": "Выбрать",
     "common.add": "Добавить",
     "common.edit": "Редактировать",
@@ -886,35 +889,33 @@ const translations = {
     "common.search": "Поиск",
     "common.filter": "Фильтр",
 
-    // --- Meal (yangi) ---
+    // --- Meal ---
     "meal.breakfast": "Завтрак",
     "meal.lunch": "Обед",
     "meal.dinner": "Ужин",
 
-    // --- Planner (qo‘shimcha) ---
+    // --- Planner ---
     "planner.mealsFor": "Блюда на {{date}}",
     "showMore": "Показать ещё",
   },
 } as const;
 
-// ---- Yordamchi: mavjudligini tekshirish
 const hasKey = (lang: Language, key: string) =>
   Boolean(
     (translations as any)?.[lang] &&
       (translations as any)[lang][key as keyof (typeof translations)[Language]]
   );
 
-// ---- Yordamchi: matnni olish (fallback bilan)
 const getText = (lang: Language, key: string): string | undefined => {
   const tAny = translations as any;
   return (
     tAny?.[lang]?.[key] ??
     tAny?.["uz"]?.[key] ??
-    tAny?.["ru"]?.[key] // en oxirgi fallback
+    tAny?.["ru"]?.[key]
   );
 };
 
-// ---- Public util: fetch modullarida foydalaning
+// ---- Public util: fetch
 export const getLanguage = (): Language => {
   const l = (Cookies.get("language") as Language) || "uz";
   return (["uz", "ru"] as const).includes(l) ? l : "uz";
@@ -931,7 +932,6 @@ const TranslationContext = createContext<TranslationContextType | null>(null);
 export const TranslationProvider = ({ children }: { children: ReactNode }) => {
   const [language, setLanguageState] = useState<Language>(getLanguage());
 
-  // Cookie & <html lang> ni yangilab turamiz
   useEffect(() => {
     Cookies.set("language", language, { expires: 365 });
     if (typeof document !== "undefined") {
@@ -947,14 +947,13 @@ export const TranslationProvider = ({ children }: { children: ReactNode }) => {
       (key: string, placeholders: Record<string, string | number> = {}) => {
         const raw = getText(language, key);
         if (!raw) {
-          // Debugga qulay bo‘lishi uchun bir marta ogohlantiramiz
           if (!hasKey(language, key) && !hasKey("uz", key) && !hasKey("ru", key)) {
             // eslint-disable-next-line no-console
             console.warn(`[i18n] Missing translation key: "${key}"`);
           }
-          return key; // oxirgi zaxira – kalitning o‘zi
+          return key;
         }
-        // {{placeholder}} interpolatsiya
+        // {{placeholder}}
         let out = String(raw);
         for (const ph in placeholders) {
           out = out.replace(new RegExp(`{{${ph}}}`, "g"), String(placeholders[ph]));

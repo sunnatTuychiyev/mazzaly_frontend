@@ -1,4 +1,3 @@
-// src/lib/lang.ts
 import Cookies from "js-cookie";
 export type Locale = "uz" | "ru";
 

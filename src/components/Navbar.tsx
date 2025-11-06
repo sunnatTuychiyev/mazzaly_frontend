@@ -90,7 +90,7 @@ const Navbar = () => {
             <img src="/icon1.png" alt="Logo" className="h-10 object-cover" />
           </Link>
 
-          {/* Center - Search with icon */}
+          {/* Center */}
           <div className="relative w-full max-w-md mx-4 flex items-center gap-2">
             <div className="relative w-full max-w-md mx-4 flex items-center gap-2">
               <div className="relative flex-1">

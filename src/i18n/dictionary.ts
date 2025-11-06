@@ -1,4 +1,3 @@
-// src/i18n/dictionary.ts
 export type Locale = "uz" | "ru";
 
 type Dict = Record<string, any>;
@@ -37,8 +36,7 @@ const dict: Record<Locale, Dict> = {
       similar: "O‘xshash retseptlarni topish",
       addToMealPlan: "Ovqat rejasiga qo‘shish",
       accessDenied: "Ruxsat berilmagan",
-      accessDeniedDesc:
-        "Bu xususiyat faqat Sog‘lom obunachilar uchun. Iltimos, obuna sotib oling.",
+      accessDeniedDesc: "Bu xususiyat faqat Sog‘lom obunachilar uchun. Iltimos, obuna sotib oling.",
     },
     planner: {
       title: "Oziq-ovqat rejalashtiruvchisi",

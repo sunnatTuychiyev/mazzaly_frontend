@@ -123,14 +123,12 @@ const ShoppingListPage = () => {
     );
   };
 
-  // 1) Auth guard + ro'yxatni yuklash
   useEffect(() => {
     if (!requireAuth("/auth")) return;
     loadShoppingList();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  // 2) recipe=? bo'lsa, ingredientlarni qo'shib, URLni tozalash va ro'yxatni yangilash
   useEffect(() => {
     const run = async () => {
       if (!requireAuth("/auth")) return;
@@ -149,7 +147,6 @@ const ShoppingListPage = () => {
         );
         await loadShoppingList();
       } else {
-        // muvaffaqiyatsiz bo'lsa, keyingi sahifa kirganda yana urinishi uchun ruxsat beramiz
         addedRef.current = false;
       }
     };

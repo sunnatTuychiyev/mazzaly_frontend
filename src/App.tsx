@@ -145,7 +145,7 @@ import { Toaster as Sonner } from "@/components/ui/sonner";
 import { Toaster } from "@/components/ui/toaster";
 import { TranslationProvider } from "@/contexts/TranslationContext";
 
-// Sahifalar ...
+// Pages
 import Index from "@/pages/Index";
 import RecipePage from "@/pages/RecipePage";
 import ShoppingListPage from "@/pages/ShoppingListPage";
@@ -164,7 +164,7 @@ import Profile from "@/pages/Profile";
 import ProtectedRoute from "@/components/ProtectedRoute";
 import PublicOnlyRoute from "@/components/PublicOnlyRoute";
 
-// Modal va boshqalar
+// Modal and other
 import LanguageModal from "@/components/LanguageSelector";
 import AIChatFloatingButton from "@/components/AIChatFloatingButton";
 import PlanDetail from "./pages/planDetail";
@@ -210,7 +210,6 @@ const App = () => {
                 }
               />
 
-              {/* MUHIM: planner — backend ruxsatini probe bilan tekshiramiz */}
               <Route
                 path="/planner"
                 element={

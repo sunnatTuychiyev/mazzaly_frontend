@@ -3,7 +3,7 @@ export const categories = {
   ru: [],
 };
 
-const API_BASE = "https://api.mazzaly.uz"; // ✅ базовый домен без /admin
+const API_BASE = "https://api.mazzaly.uz";
 
 const fetchCategories = async (lang: keyof typeof categories) => {
   try {

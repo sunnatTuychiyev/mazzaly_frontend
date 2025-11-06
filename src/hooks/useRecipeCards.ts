@@ -95,7 +95,6 @@
 
 ///////////////////////////////////////////////////////////////////////////////////////////////
 
-// src/hooks/useRecipeCards.ts
 import { useEffect, useState } from "react";
 import { fetchRecipeCards, type RecipeCard as APIRecipeCard } from "@/data/recipeCards";
 import type { Recipe } from "@/data/recipes";
@@ -127,7 +126,6 @@ export const useRecipeCards = (): State => {
           difficulty: "medium",
           categories: (r.categories || []).map((c) => c.name),
 
-          // 🧠 Ingredientlar formatlash
           ingredients: Array.isArray(r.ingredients)
             ? r.ingredients.map((ing: any) =>
                 typeof ing === "string"

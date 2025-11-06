@@ -203,7 +203,7 @@ const RecipeDetail: React.FC<RecipeDetailProps> = ({
   return (
     <div className="space-y-6">
       <div className="relative w-full h-[300px] md:h-[400px] rounded-lg overflow-hidden">
-        {/* ⬇️ AUTHOR BADGE — TOP-LEFT */}
+        {/* AUTHOR BADGE — TOP-LEFT */}
         {recipe.author?.name && (
           <div className="absolute left-3 top-3 z-20">
             <span

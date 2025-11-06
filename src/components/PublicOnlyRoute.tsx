@@ -12,4 +12,3 @@ const PublicOnlyRoute = ({ children }: { children: JSX.Element }) => {
 };
 
 export default PublicOnlyRoute;
-

@@ -191,14 +191,7 @@
 import Cookies from "js-cookie";
 
 /** ====== API bazasi ====== */
-// export const API_BASE_URL = import.meta.env.VITE_LOCAL_API_URL || "https://api.mazzaly.uz/api";
-
-// ====== API bazasi ======
-const isLocal = typeof window !== "undefined" && window.location.hostname.includes("localhost");
-
-export const API_BASE_URL = isLocal
-  // ? "http://localhost:8080/api" : "https://api.mazzaly.uz/api";
-  ? "https://api.mazzaly.uz/api" : "http://localhost:8080/api";
+export const API_BASE_URL = import.meta.env.VITE_LOCAL_API_URL || "https://api.mazzaly.uz/api";
 
 console.log("🌍 API BASE URL:", API_BASE_URL);
 
@@ -265,7 +258,6 @@ export const getRefreshToken = (): string | null =>
 const withBase = (input: RequestInfo | URL): string => {
   const s = String(input);
 
-  // Agar absolute URL bo‘lsa, o‘sha-o‘sha qaytaramiz
   try {
     new URL(s);
     return s;

@@ -169,67 +169,6 @@ const AuthPage = () => {
     }
   };
 
-  // const handleLogin = async () => {
-  //   setIsLoading(true);
-  //   try {
-  //     const res = await fetch(`${API_BASE_URL}/login/`, {
-  //       method: "POST",
-  //       headers: { "Content-Type": "application/json" },
-  //       body: JSON.stringify({ email, password }),
-  //     });
-
-  //     const text = await res.text();
-  //     let data = null;
-  //     try {
-  //       data = JSON.parse(text);
-  //     } catch {
-  //       throw new Error(t.invalidJson);
-  //     }
-
-  //     if (res.status === 500) {
-  //       // ✅ backend ichida 500 chiqsa — foydalanuvchiga to‘g‘ri xabar beramiz
-  //       throw new Error(
-  //         "Serverda xatolik yuz berdi. Iltimos, emailingizni tasdiqlaganingizga ishonch hosil qiling."
-  //       );
-  //     }
-
-  //     if (!res.ok) {
-  //       if (data.detail?.toLowerCase().includes("email not verified")) {
-  //         setShowVerificationInput(true);
-  //         toast({
-  //           variant: "destructive",
-  //           title: t.emailNotVerifiedTitle,
-  //           description: t.emailNotVerifiedDescription,
-  //         });
-  //         return;
-  //       }
-  //       throw new Error(data.detail || t.loginError);
-  //     }
-
-  //     const access = data.access || data.access_access;
-  //     const refresh = data.refresh;
-  //     const user = data.user || { email };
-  //     const plan = data.subscription_plan || "standard";
-
-  //     if (!access || !refresh) throw new Error(t.tokenError);
-
-  //     saveUserToCookie(user, access, refresh, plan);
-  //     toast({
-  //       title: t.loginSuccessTitle,
-  //       description: t.loginSuccessDescription,
-  //     });
-  //     navigate("/");
-  //   } catch (err: any) {
-  //     toast({
-  //       variant: "destructive",
-  //       title: t.loginError,
-  //       description: err.message,
-  //     });
-  //   } finally {
-  //     setIsLoading(false);
-  //   }
-  // };
-
   const handleSignup = async () => {
   setIsLoading(true);
   try {
@@ -240,16 +179,16 @@ const AuthPage = () => {
       last_name: lastName,
     };
 
-    console.log("Signup payload:", payload); // ✅ для отладки
+    console.log("Signup payload:", payload);
 
     const res = await fetch(`${API_BASE_URL}/register/`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(payload), // ✅ отправляем все поля
+      body: JSON.stringify(payload), 
     });
 
     const text = await res.text();
-    console.log("Signup response text:", text); // ✅ смотри ответ сервера
+    console.log("Signup response text:", text); 
     
     let data = null;
     try {

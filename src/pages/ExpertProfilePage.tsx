@@ -1,4 +1,3 @@
-
 import { useParams, useNavigate } from "react-router-dom";
 import { getExpertById } from "@/data/experts";
 import Navbar from "@/components/Navbar";

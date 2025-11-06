@@ -26,7 +26,7 @@ const MobileBottomNavbar = () => {
   const [isProfileOpen, setIsProfileOpen] = useState(false);
   const langRef = useRef<HTMLDivElement>(null);
 
-  const handleChangeLanguage = (code: "en" | "uz" | "ru") => {
+  const handleChangeLanguage = (code: "uz" | "ru") => {
     Cookies.set("language", code);
     setLanguage(code);
     window.location.reload();
@@ -106,7 +106,7 @@ const MobileBottomNavbar = () => {
         </div>
       </nav>
 
-      {/* Modal faqat tilni va logoutni o‘zgartirish uchun */}
+      {/* modal faqat tilni va logoutni qilish uchun */}
       <Dialog open={isProfileOpen} onOpenChange={setIsProfileOpen}>
         <DialogContent className="fixed right-0 bottom-16 w-[90%] rounded-l-xl shadow-lg bg-white p-4 h-96">
           <div ref={langRef}>
@@ -116,7 +116,7 @@ const MobileBottomNavbar = () => {
                 <button
                   key={lang.code}
                   onClick={() =>
-                    handleChangeLanguage(lang.code as "en" | "uz" | "ru")
+                    handleChangeLanguage(lang.code as "uz" | "ru")
                   }
                   className={`flex items-center gap-2 py-2 px-3 rounded-md text-left hover:bg-gray-100 ${language === lang.code ? "bg-gray-100 font-semibold" : ""
                     }`}
