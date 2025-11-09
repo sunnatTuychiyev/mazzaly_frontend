@@ -20,6 +20,9 @@ import {
 } from "@/components/ui/select";
 import { useTranslation } from "@/contexts/TranslationContext";
 import MobileBottomNavbar from "@/components/MobileBottomNavbar";
+import EmailLinking from "@/components/EmailLinking";
+import { isTelegramMiniApp, getTelegramLinkURL } from "@/utils/auth";
+import { useToast } from "@/hooks/use-toast";
 
 const Profile = () => {
   const navigate = useNavigate();
@@ -27,8 +30,10 @@ const Profile = () => {
   const username = Cookies.get("username");
   console.log(username);
   const { language, setLanguage, t } = useTranslation();
+  const { toast } = useToast();
   const [email, setEmail] = useState<string>("");
   const [name, setName] = useState<string>("");
+  const [telegramLinkUrl, setTelegramLinkUrl] = useState<string | null>(null);
   const subscriptionError = (location.state as { subscriptionError?: boolean })
     ?.subscriptionError;
 
@@ -65,6 +70,38 @@ const Profile = () => {
       }
     }
   }, []);
+
+  useEffect(() => {
+    const fetchTelegramLink = async () => {
+      if (isTelegramMiniApp()) return;
+
+      try {
+        const linkData = await getTelegramLinkURL();
+        setTelegramLinkUrl(linkData.deep_link);
+      } catch (error) {
+        console.log("Could not fetch Telegram link:", error);
+      }
+    };
+
+    fetchTelegramLink();
+  }, []);
+
+  const handleGetTelegramLink = async () => {
+    try {
+      const linkData = await getTelegramLinkURL();
+      setTelegramLinkUrl(linkData.deep_link);
+      toast({
+        title: "Telegram havolasi yaratildi",
+        description: "Havolani ochib, Telegram akkauntingizni bog'lang",
+      });
+    } catch (error: any) {
+      toast({
+        variant: "destructive",
+        title: "Xato",
+        description: error.message || "Havola yaratishda xatolik",
+      });
+    }
+  };
 
   const plans = [
     {
@@ -144,6 +181,53 @@ const Profile = () => {
         <div className="container px-4 pb-1">
           <p className="text-sm text-muted-foreground">{t("profile.email")}: {email}</p>
         </div>
+        
+        {/* Email Linking for Telegram users */}
+        {isTelegramMiniApp() && (
+          <div className="container px-4 py-4">
+            <EmailLinking currentEmail={email} />
+          </div>
+        )}
+
+        {/* Telegram Linking for web users */}
+        {!isTelegramMiniApp() && !telegramLinkUrl && (
+          <div className="container px-4 py-4">
+            <Card>
+              <CardContent className="pt-6">
+                <div className="text-center space-y-4">
+                  <p className="text-sm text-muted-foreground">
+                    Telegram akkauntingizni bog'lab, Mini App dan foydalaning
+                  </p>
+                  <Button onClick={handleGetTelegramLink} variant="outline">
+                    Telegram akkauntini bog'lash
+                  </Button>
+                </div>
+              </CardContent>
+            </Card>
+          </div>
+        )}
+
+        {!isTelegramMiniApp() && telegramLinkUrl && (
+          <div className="container px-4 py-4">
+            <Card>
+              <CardContent className="pt-6">
+                <div className="text-center space-y-4">
+                  <p className="text-sm text-muted-foreground">
+                    Quyidagi havolani ochib, Telegram akkauntingizni bog'lang:
+                  </p>
+                  <Button
+                    asChild
+                    className="w-full"
+                  >
+                    <a href={telegramLinkUrl} target="_blank" rel="noopener noreferrer">
+                      Telegram'da ochish
+                    </a>
+                  </Button>
+                </div>
+              </CardContent>
+            </Card>
+          </div>
+        )}
         <div className="container px-4 flex justify-between">
           <Button
             onClick={handleLogout}

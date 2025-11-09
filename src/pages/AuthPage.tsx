@@ -12,6 +12,7 @@ import {
 import { Loader2 } from "lucide-react";
 import Cookies from "js-cookie";
 import { useToast } from "@/hooks/use-toast";
+import { isTelegramMiniApp, loginWithTelegram, getAccessToken } from "@/utils/auth";
 
 const API_BASE_URL = "https://api.mazzaly.uz/api";
 
@@ -95,6 +96,44 @@ const AuthPage = () => {
   useEffect(() => {
     Cookies.set("language", language, { expires: 365 });
   }, [language]);
+
+  // Telegram Mini App: Auto-authenticate and redirect
+  useEffect(() => {
+    const handleTelegramAuth = async () => {
+      if (!isTelegramMiniApp()) return;
+
+      // If already authenticated, redirect
+      const token = getAccessToken();
+      if (token) {
+        navigate("/", { replace: true });
+        return;
+      }
+
+      // Try to authenticate with Telegram
+      try {
+        setIsLoading(true);
+        const result = await loginWithTelegram();
+        if (result) {
+          toast({
+            title: t.loginSuccessTitle,
+            description: t.loginSuccessDescription,
+          });
+          navigate("/", { replace: true });
+        }
+      } catch (error: any) {
+        console.error("Telegram auth error:", error);
+        toast({
+          variant: "destructive",
+          title: t.loginError,
+          description: error.message || "Telegram authentication failed",
+        });
+      } finally {
+        setIsLoading(false);
+      }
+    };
+
+    handleTelegramAuth();
+  }, [navigate, toast, t]);
 
   const saveUserToCookie = (
     user: any,
@@ -257,6 +296,24 @@ const AuthPage = () => {
       setIsLoading(false);
     }
   };
+
+  // If Telegram Mini App, show loading while authenticating
+  if (isTelegramMiniApp()) {
+    return (
+      <div className="min-h-screen bg-white flex items-center justify-center p-4">
+        <Card className="w-full max-w-md">
+          <CardContent className="pt-6">
+            <div className="flex flex-col items-center justify-center space-y-4">
+              <Loader2 className="h-8 w-8 animate-spin text-primary" />
+              <p className="text-muted-foreground text-center">
+                {isLoading ? "Telegram orqali autentifikatsiya qilinmoqda..." : "Yuklanmoqda..."}
+              </p>
+            </div>
+          </CardContent>
+        </Card>
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-screen bg-white flex items-center justify-center p-4">
