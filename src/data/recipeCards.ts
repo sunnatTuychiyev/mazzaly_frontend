@@ -194,7 +194,11 @@
 import { authFetch } from "@/utils/auth";
 import { getLanguage } from "@/contexts/TranslationContext";
 
-const BACKEND_API = (import.meta.env.VITE_API_BASE_URL || "https://api.mazzaly.uz/api").trim();
+const BACKEND_API = (import.meta.env.VITE_LOCAL_API_URL || "https://api.mazzaly.uz/api").trim();
+
+if (import.meta.env.DEV) {
+  console.log("📦 [RecipeCards] BACKEND_API:", BACKEND_API);
+}
 
 export interface RecipeCard {
   id: number;
