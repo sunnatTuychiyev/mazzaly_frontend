@@ -21,10 +21,13 @@ import SimpleBannerCarousel from "./SimpleBannerCarousel";
 const ITEMS_PER_LOAD = 12;
 
 const Index = () => {
+  console.log("🔄 Index component mounting");
   const { t, language } = useTranslation();
   const location = useLocation();
   const navigate = useNavigate();
   const { data: rawRecipes = [], isLoading, isLoadingMore, error, hasNextPage, loadNextPage } = useRecipeCardsPagination();
+
+  console.log("📊 Index state:", { recipesCount: rawRecipes.length, isLoading, error, hasNextPage });
 
   const [visibleRecipes, setVisibleRecipes] = useState<Recipe[]>([]);
   const [searchText, setSearchText] = useState("");
