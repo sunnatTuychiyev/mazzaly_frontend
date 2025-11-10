@@ -83,7 +83,7 @@ const MealPlannerPage = () => {
       ]);
       setPlans(plansData);
       setRecipes(
-        recipeCards.map((r) => ({
+        recipeCards.recipes.map((r) => ({
           id: r.id,
           name: r.name,
         }))

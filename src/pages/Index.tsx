@@ -1,4 +1,4 @@
-import { useEffect, useState, useCallback } from "react";
+import { useEffect, useState, useCallback, useMemo } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import Navbar from "@/components/Navbar";
 import RecipeCard from "@/components/RecipeCard";
@@ -7,7 +7,7 @@ import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Search, SlidersHorizontal, Leaf } from "lucide-react";
 import { useTranslation } from "@/contexts/TranslationContext";
-import { useRecipeCards } from "@/hooks/useRecipeCards";
+import { useRecipeCardsPagination } from "@/hooks/useRecipeCards";
 import type { Recipe } from "@/data/recipes";
 import { motion } from "framer-motion";
 import MobileBottomNavbar from "@/components/MobileBottomNavbar";
@@ -18,26 +18,22 @@ import { getUserSubscriptionPlan } from "@/data/recipes";
 import SimpleBannerCarousel from "./SimpleBannerCarousel";
 // import { translations } from "@/pages/SearchByIngredientsPage"
 
-const STORAGE_KEY = "shuffled_recipes_ids";
 const ITEMS_PER_LOAD = 12;
 
 const Index = () => {
   const { t, language } = useTranslation();
   const location = useLocation();
   const navigate = useNavigate();
-  const { data: rawRecipes = [], isLoading, error } = useRecipeCards();
+  const { data: rawRecipes = [], isLoading, isLoadingMore, error, hasNextPage, loadNextPage } = useRecipeCardsPagination();
 
-  const [shuffledRecipes, setShuffledRecipes] = useState<Recipe[]>([]);
-  const [filteredRecipes, setFilteredRecipes] = useState<Recipe[]>([]);
   const [visibleRecipes, setVisibleRecipes] = useState<Recipe[]>([]);
   const [searchText, setSearchText] = useState("");
   const [selectedCategory, setSelectedCategory] = useState<string | null>(null);
-  const [isFetchingMore, setIsFetchingMore] = useState(false);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const { initialVisibleCount = ITEMS_PER_LOAD } = useScrollWithVisibleCount();
   const [isMobile, setIsMobile] = useState(window.innerWidth < 768);
 
-  const localizedCategories = categories[language] || categories.en;
+  const localizedCategories = categories[language as keyof typeof categories] || [];
 
   const userSubscriptionPlan = getUserSubscriptionPlan();
 
@@ -48,44 +44,15 @@ const Index = () => {
   }, []);
 
   useEffect(() => {
-    if (rawRecipes.length === 0) {
-      setShuffledRecipes([]);
-      return;
-    }
-    let finalList: Recipe[] = [];
-    const savedIds = sessionStorage.getItem(STORAGE_KEY);
-    if (savedIds) {
-      try {
-        const order = JSON.parse(savedIds) as string[];
-        finalList = order
-          .map((id) => rawRecipes.find((r) => r.id === id))
-          .filter((r): r is Recipe => !!r);
-      } catch {
-        sessionStorage.removeItem(STORAGE_KEY);
-      }
-    }
-    if (finalList.length === 0 || finalList.length !== rawRecipes.length) {
-      finalList = [...rawRecipes].sort(() => Math.random() - 0.5);
-      sessionStorage.setItem(
-        STORAGE_KEY,
-        JSON.stringify(finalList.map((r) => r.id))
-      );
-    }
-    setShuffledRecipes(finalList);
-  }, [rawRecipes]);
-
-  useEffect(() => {
     const params = new URLSearchParams(location.search);
     setSearchText(params.get("search") || "");
   }, [location.search]);
 
-  useEffect(() => {
-    if (shuffledRecipes.length === 0) {
-      setFilteredRecipes([]);
-      setVisibleRecipes([]);
-      return;
-    }
-    let filtered = shuffledRecipes;
+  // Memoized filtering for better performance
+  const filteredRecipes = useMemo(() => {
+    if (rawRecipes.length === 0) return [];
+
+    let filtered = rawRecipes;
 
     if (searchText.trim()) {
       const q = searchText.toLowerCase();
@@ -100,11 +67,12 @@ const Index = () => {
       );
     }
 
-    setFilteredRecipes(filtered);
-    const visibleCount =
-      initialVisibleCount > 0 ? initialVisibleCount : ITEMS_PER_LOAD;
-    setVisibleRecipes(filtered.slice(0, visibleCount));
-  }, [shuffledRecipes, searchText, selectedCategory, initialVisibleCount]);
+    return filtered;
+  }, [rawRecipes, searchText, selectedCategory]);
+
+  useEffect(() => {
+    setVisibleRecipes(filteredRecipes);
+  }, [filteredRecipes]);
 
   const handleSearchChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const value = e.target.value;
@@ -114,19 +82,10 @@ const Index = () => {
     navigate({ search: params.toString() }, { replace: true });
   };
 
-  const loadMoreRecipes = useCallback(() => {
-    if (isFetchingMore || visibleRecipes.length >= filteredRecipes.length)
-      return;
-
-    setIsFetchingMore(true);
-    setTimeout(() => {
-      setVisibleRecipes((prev) => [
-        ...prev,
-        ...filteredRecipes.slice(prev.length, prev.length + ITEMS_PER_LOAD),
-      ]);
-      setIsFetchingMore(false);
-    }, 400);
-  }, [filteredRecipes, visibleRecipes, isFetchingMore]);
+  const loadMoreRecipes = useCallback(async () => {
+    if (isLoadingMore || !hasNextPage) return;
+    await loadNextPage();
+  }, [isLoadingMore, hasNextPage, loadNextPage]);
 
   return (
     <div className="min-h-screen bg-white pb-20">
@@ -194,26 +153,29 @@ const Index = () => {
         ) : visibleRecipes.length > 0 ? (
           <>
             <div className="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-2 sm:gap-4 md:gap-6">
-              {visibleRecipes.map((recipe) => (
+              {visibleRecipes.map((recipe, index) => (
                 <motion.div
                   key={recipe.id}
                   initial={{ opacity: 0, y: 20 }}
                   animate={{ opacity: 1, y: 0 }}
-                  transition={{ duration: 0.3 }}
+                  transition={{
+                    duration: 0.2,
+                    delay: index < 12 ? index * 0.02 : 0 // Stagger only first 12 items
+                  }}
                 >
                   <RecipeCard recipe={recipe} />
                 </motion.div>
               ))}
             </div>
 
-            {visibleRecipes.length < filteredRecipes.length && (
+            {hasNextPage && (
               <div className="text-center py-10">
                 <Button
                   onClick={loadMoreRecipes}
-                  disabled={isFetchingMore}
+                  disabled={isLoadingMore}
                   className="w-1/2 md:w-1/3"
                 >
-                  {isFetchingMore ? `${t('recipe.loading')}` : `${t("showMore")}`}
+                  {isLoadingMore ? `${t('recipe.loading')}` : `${t("showMore")}`}
                 </Button>
               </div>
             )}
