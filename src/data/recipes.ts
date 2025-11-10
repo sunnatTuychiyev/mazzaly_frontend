@@ -89,7 +89,7 @@ export const fetchUserProfile = async (access: string): Promise<{ email: string;
 export const getAllRecipes = async (): Promise<Recipe[]> => {
   const lang = getLanguage();
   const access = getAccessToken();
-  const endpoint = `recipes/?lang=${lang}`;
+  const endpoint = `recipe-cards/?lang=${lang}`;
 
   try {
     let recipes: Recipe[] = [];
@@ -164,7 +164,7 @@ export const getRecipeById = async (
   try {
     const lang = getLanguage();
     const access = getAccessToken();
-    const endpoint = `recipes/${id}/?lang=${lang}`;
+    const endpoint = `recipe-cards/${id}/?lang=${lang}`;
 
     const headers: HeadersInit = {
       "Content-Type": "application/json",
