@@ -29,22 +29,11 @@ export const fetchRecipeCards = async (page?: number): Promise<{ recipes: Recipe
     ? `recipe-cards/?lang=${lang}&page=${page}`
     : `recipe-cards/?lang=${lang}`;
 
-  console.log(" fetchRecipeCards calling endpoint:", endpoint);
-
   const res = await authFetch(endpoint);
-  console.log(" fetchRecipeCards response status:", res.status);
-
-  if (!res.ok) {
-    console.error(" fetchRecipeCards failed:", res.status, res.statusText);
-    throw new Error("Failed to fetch recipes");
-  }
+  if (!res.ok) throw new Error("Failed to fetch recipes");
 
   const data = await res.json();
-  console.log("🌐 fetchRecipeCards raw data keys:", Object.keys(data));
-  console.log("🌐 fetchRecipeCards has results:", 'results' in data, Array.isArray(data.results));
-
   const pageItems = (data.results ?? data) as any[];
-  console.log("🌐 fetchRecipeCards pageItems length:", pageItems.length);
 
   return {
     recipes: pageItems.map((r: any) => ({

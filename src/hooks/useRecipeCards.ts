@@ -197,7 +197,6 @@ export const useRecipeCardsPagination = (): PaginationState & {
   });
 
   const loadPage = async (page: number, append: boolean = false) => {
-    console.log(`📡 loadPage called: page=${page}, append=${append}`);
     try {
       if (append) {
         setState(prev => ({ ...prev, isLoadingMore: true }));
@@ -205,9 +204,7 @@ export const useRecipeCardsPagination = (): PaginationState & {
         setState(prev => ({ ...prev, isLoading: true, error: null }));
       }
 
-      console.log("🔍 Calling fetchRecipeCards...");
       const { recipes, hasNextPage } = await fetchRecipeCards(page);
-      console.log("✅ fetchRecipeCards returned:", { recipesCount: recipes.length, hasNextPage });
 
       const mapped: Recipe[] = recipes.map((r: APIRecipeCard) => ({
         id: String(r.id),
@@ -229,8 +226,6 @@ export const useRecipeCardsPagination = (): PaginationState & {
         author: r.author ?? null,
       }));
 
-      console.log("🔄 Mapped recipes:", mapped.length);
-
       setState(prev => ({
         data: append ? [...prev.data, ...mapped] : mapped,
         isLoading: false,
@@ -239,10 +234,7 @@ export const useRecipeCardsPagination = (): PaginationState & {
         hasNextPage,
         currentPage: page,
       }));
-
-      console.log("✅ State updated successfully");
     } catch (e: any) {
-      console.error("❌ loadPage error:", e);
       setState(prev => ({
         ...prev,
         isLoading: false,
@@ -259,7 +251,6 @@ export const useRecipeCardsPagination = (): PaginationState & {
   };
 
   useEffect(() => {
-    console.log("🔄 useRecipeCardsPagination: Initial load starting");
     loadPage(1, false);
   }, []);
 

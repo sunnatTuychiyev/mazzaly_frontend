@@ -58,7 +58,7 @@ const withBase = (input: RequestInfo | URL): string => {
     /* relative bo‘lsa davom etamiz */
   }
 
-  // TEMP: Always use absolute URLs for debugging
+  // Always use absolute URLs to the production API
   const base = PRODUCTION_API_URL.replace(/\/+$/, "");
   const rel = s.replace(/^\/+/, "");
   return `${base}/${rel}`;
