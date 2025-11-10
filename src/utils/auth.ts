@@ -1,7 +1,7 @@
 import Cookies from "js-cookie";
 
 /** ====== API bazasi ====== */
-export const API_BASE_URL = import.meta.env.VITE_LOCAL_API_URL || "https://api.mazzaly.uz/api";
+export const API_BASE_URL = import.meta.env.VITE_API_URL || "https://api.mazzaly.uz/api";
 
 console.log("🌍 API BASE URL:", API_BASE_URL);
 

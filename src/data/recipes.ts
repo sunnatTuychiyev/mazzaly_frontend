@@ -31,7 +31,7 @@ export interface Recipe {
   author?: { id: number; name: string } | null;
 }
 
-const BACKEND_API = import.meta.env.VITE_LOCAL_API_URL || "https://api.mazzaly.uz/api";
+const BACKEND_API = import.meta.env.VITE_API_URL || "https://api.mazzaly.uz/api";
 
 export const getLanguage = (): string => {
   const cookies = document.cookie.split(';').reduce((acc, cookie) => {

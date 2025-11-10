@@ -1,7 +1,7 @@
 import { authFetch } from "@/utils/auth";
 import { getLanguage } from "@/contexts/TranslationContext";
 
-const BACKEND_API = import.meta.env.VITE_LOCAL_API_URL || "https://api.mazzaly.uz/api";
+const BACKEND_API = import.meta.env.VITE_API_URL || "https://api.mazzaly.uz/api";
 
 if (import.meta.env.DEV) {
   console.log("📦 [RecipeCards] BACKEND_API:", BACKEND_API);

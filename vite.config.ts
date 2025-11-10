@@ -4,7 +4,7 @@ import path from "path";
 
 export default defineConfig(({ mode }) => {
   const isDev = mode === "development";
-  const API_URL = process.env.VITE_LOCAL_API_URL || "https://api.mazzaly.uz/api";
+  const API_URL = process.env.VITE_API_URL || "https://api.mazzaly.uz/api";
 
   console.log(`🌍 [${mode}] API_URL:`, API_URL);
 
