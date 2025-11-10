@@ -1,7 +1,7 @@
 import { authFetch } from "@/utils/auth";
 import { getLanguage } from "@/contexts/TranslationContext";
 
-const BACKEND_API = (import.meta.env.VITE_LOCAL_API_URL || "https://api.mazzaly.uz/api").trim();
+const BACKEND_API = import.meta.env.VITE_LOCAL_API_URL || "https://api.mazzaly.uz/api";
 
 if (import.meta.env.DEV) {
   console.log("📦 [RecipeCards] BACKEND_API:", BACKEND_API);
@@ -25,11 +25,11 @@ export interface RecipeCard {
 
 export const fetchRecipeCards = async (page?: number): Promise<{ recipes: RecipeCard[], next: string | null, hasNextPage: boolean }> => {
   const lang = getLanguage();
-  const url = page
-    ? `${BACKEND_API}/recipe-cards/?lang=${lang}&page=${page}`
-    : `${BACKEND_API}/recipe-cards/?lang=${lang}`;
+  const endpoint = page
+    ? `recipe-cards/?lang=${lang}&page=${page}`
+    : `recipe-cards/?lang=${lang}`;
 
-  const res = await authFetch(url);
+  const res = await authFetch(endpoint);
   if (!res.ok) throw new Error("Failed to fetch recipes");
 
   const data = await res.json();
