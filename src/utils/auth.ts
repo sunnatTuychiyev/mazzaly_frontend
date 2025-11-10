@@ -58,13 +58,7 @@ const withBase = (input: RequestInfo | URL): string => {
     /* relative bo‘lsa davom etamiz */
   }
 
-  // Development: relative URLs for proxy
-  if (isDevelopment) {
-    const rel = s.replace(/^\/+/, "");
-    return `/api/${rel}`;
-  }
-
-  // Production: absolute URLs
+  // TEMP: Always use absolute URLs for debugging
   const base = PRODUCTION_API_URL.replace(/\/+$/, "");
   const rel = s.replace(/^\/+/, "");
   return `${base}/${rel}`;
