@@ -1,7 +1,7 @@
 import Cookies from "js-cookie";
 
 /** ====== API bazasi ====== */
-export const API_BASE_URL = import.meta.env.VITE_API_URL || "https://api.mazzaly.uz/api";
+export const API_BASE_URL = import.meta.env.VITE_LOCAL_API_URL || "https://api.mazzaly.uz/api";
 
 console.log("🌍 API BASE URL:", API_BASE_URL);
 
@@ -42,25 +42,51 @@ export const getAccessToken = (): string | null =>
 export const getRefreshToken = (): string | null =>
   getUserCookie()?.refresh || null;
 
-/** ====== Development vs Production URL handling ====== */
-const isDevelopment = import.meta.env.DEV;
-const PRODUCTION_API_URL = "https://api.mazzaly.uz/api";
+/** ====== URL helper: relative -> absolute ( /api/api/ bo‘lib ketmasin ) ====== */
+// const withBase = (input: RequestInfo | URL): string => {
+//   const s = String(input);
+
+//   // Agar absolute URL bo‘lsa, o‘sha-o‘sha
+//   try {
+//     new URL(s);
+//     return s;
+//   } catch {
+//     /* relative bo‘lsa davom etamiz */
+//   }
+
+//   const base = API_BASE_URL.endsWith("/") ? API_BASE_URL : API_BASE_URL + "/";
+
+//   let rel = s.replace(/^\//, ""); // boshidagi / ni olib tashlaymiz
+//   if (base.endsWith("/api/") && rel.startsWith("api/")) {
+//     rel = rel.slice(4); // 'api/' prefiksini kesamiz
+//   }
+
+//   return new URL(rel, base).toString();
+// };
 
 /** ====== URL helper: relative -> absolute ( /api/api/ bo‘lib ketmasin ) ====== */
 const withBase = (input: RequestInfo | URL): string => {
   const s = String(input);
 
-  // Agar absolute URL bo‘lsa, o‘sha-o‘sha
   try {
     new URL(s);
     return s;
   } catch {
-    /* relative bo‘lsa davom etamiz */
+    /* continue */
   }
 
-  // Always use absolute URLs to the production API
-  const base = PRODUCTION_API_URL.replace(/\/+$/, "");
+  // API bazasi
+  const base = API_BASE_URL.replace(/\/+$/, ""); // oxiridagi / larni olib tashlaymiz
+
+  // boshidagi / larni ham tozalaymiz
   const rel = s.replace(/^\/+/, "");
+
+  // agar rel allaqachon "api/" bilan boshlansa, qayta qo‘shmaymiz
+  if (rel.startsWith("api/")) {
+    return `${base}/${rel.replace(/^api\//, "")}`;
+  }
+
+  // agar rel "token/" yoki "auth/" bilan boshlansa — to‘g‘ridan to‘g‘ri biriktiramiz
   return `${base}/${rel}`;
 };
 

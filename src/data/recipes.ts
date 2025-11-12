@@ -31,7 +31,7 @@ export interface Recipe {
   author?: { id: number; name: string } | null;
 }
 
-const BACKEND_API = import.meta.env.VITE_API_URL || "https://api.mazzaly.uz/api";
+const BACKEND_API = import.meta.env.VITE_LOCAL_API_URL || "https://api.mazzaly.uz/api";
 
 export const getLanguage = (): string => {
   const cookies = document.cookie.split(';').reduce((acc, cookie) => {
@@ -64,7 +64,7 @@ export const getUserSubscriptionPlan = (): "standard" | "healthy" | "premium" | 
 
 export const fetchUserProfile = async (access: string): Promise<{ email: string; subscription_plan: "standard" | "healthy" | "premium" } | null> => {
   try {
-    const response = await authFetch(`profile/`, {
+    const response = await authFetch(`${BACKEND_API}/profile/`, {
       method: "GET",
       headers: { "Content-Type": "application/json", Authorization: `Bearer ${access}` },
     });
@@ -89,11 +89,11 @@ export const fetchUserProfile = async (access: string): Promise<{ email: string;
 export const getAllRecipes = async (): Promise<Recipe[]> => {
   const lang = getLanguage();
   const access = getAccessToken();
-  const endpoint = `recipe-cards/?lang=${lang}`;
+  const backendBaseUrl = `${BACKEND_API}/recipes/?lang=${lang}`;
 
   try {
     let recipes: Recipe[] = [];
-    let nextUrl: string | null = endpoint;
+    let nextUrl: string | null = backendBaseUrl;
 
     while (nextUrl) {
       const headers: HeadersInit = {
@@ -164,7 +164,6 @@ export const getRecipeById = async (
   try {
     const lang = getLanguage();
     const access = getAccessToken();
-    const endpoint = `recipe-cards/${id}/?lang=${lang}`;
 
     const headers: HeadersInit = {
       "Content-Type": "application/json",
@@ -173,7 +172,7 @@ export const getRecipeById = async (
       headers["Authorization"] = `Bearer ${access}`;
     }
 
-    const backendRes = await authFetch(endpoint, {
+    const backendRes = await authFetch(`${BACKEND_API}/recipes/${id}/?lang=${lang}`, {
       headers,
     });
 

@@ -163,7 +163,6 @@
 
 //////////////////////////////////////////////////////////////////////////////////
 
-import { memo, useMemo } from "react";
 import { useNavigate } from "react-router-dom";
 import { Recipe, getUserSubscriptionPlan } from "@/data/recipes";
 import { Card, CardContent, CardFooter } from "@/components/ui/card";
@@ -175,7 +174,7 @@ interface RecipeCardProps {
   recipe: Recipe;
 }
 
-const RecipeCard = memo(({ recipe }: RecipeCardProps) => {
+const RecipeCard = ({ recipe }: RecipeCardProps) => {
   const {
     id,
     title,
@@ -191,46 +190,26 @@ const RecipeCard = memo(({ recipe }: RecipeCardProps) => {
     author,
   } = recipe;
 
+  const isHealthyRecipe = healthy;
   const { t } = useTranslation();
+  const userSubscriptionPlan = getUserSubscriptionPlan();
   const navigate = useNavigate();
 
-  // Memoize expensive calculations
-  const isHealthyRecipe = healthy;
-  const userSubscriptionPlan = useMemo(() => getUserSubscriptionPlan(), []);
-  const plan = useMemo(() => subscription_plan.toLowerCase(), [subscription_plan]);
-
-  const showLock = useMemo(() => {
+  const plan = subscription_plan.toLowerCase();
+  const showLock = (() => {
     if (!userSubscriptionPlan) return false;
     if (plan === "healthy")
-      return !(userSubscriptionPlan === "healthy" || userSubscriptionPlan === "premium");
+      return !(
+        userSubscriptionPlan === "healthy" || userSubscriptionPlan === "premium"
+      );
     if (plan === "premium") return userSubscriptionPlan !== "premium";
     return false;
-  }, [plan, userSubscriptionPlan]);
-
-  // Memoize truncated text
-  const truncatedTitleMobile = useMemo(() =>
-    title.length > 35 ? title.slice(0, 35) + "..." : title, [title]);
-
-  const truncatedTitleDesktop = useMemo(() =>
-    title, [title]); // No truncation for desktop
-
-  const truncatedDescMobile = useMemo(() =>
-    description.length > 20 ? description.slice(0, 20) + "..." : description, [description]);
-
-  const truncatedDescDesktop = useMemo(() =>
-    description.length > 50 ? description.slice(0, 50) + "..." : description, [description]);
-
-  const totalTime = useMemo(() => prepTime + cookTime, [prepTime, cookTime]);
-
-  const visibleCategories = useMemo(() => categories.slice(0, 2), [categories]);
-  const remainingCategories = useMemo(() => categories.length - 2, [categories]);
-
-  const handleCardClick = useMemo(() => () => navigate(`/recipe/${id}`), [navigate, id]);
+  })();
 
   return (
     <Card
       className="overflow-hidden h-full min-h-[420px] md:min-h-[460px] flex flex-col justify-between cursor-pointer"
-      onClick={handleCardClick}
+      onClick={() => navigate(`/recipe/${id}`)}
     >
       <div className="w-full md:h-[300px] h-[250px] overflow-hidden flex-shrink-0 relative">
         {/* AUTHOR BADGE — TOP-LEFT */}
@@ -263,8 +242,7 @@ const RecipeCard = memo(({ recipe }: RecipeCardProps) => {
         <img
           src={image}
           alt={title}
-          className="w-full h-full object-cover transition-transform duration-300 hover:scale-105"
-          loading="lazy"
+          className="w-full h-full object-cover transition-transform duration-500 hover:scale-105"
         />
       </div>
 
@@ -273,9 +251,9 @@ const RecipeCard = memo(({ recipe }: RecipeCardProps) => {
           <div className="flex items-center justify-between">
             <p className="font-serif font-bold text-[15px] md:text-lg pr-2 leading-snug">
               <span className="block md:hidden">
-                {truncatedTitleMobile}
+                {title.length > 35 ? title.slice(0, 35) + "..." : title}
               </span>
-              <span className="hidden md:block">{truncatedTitleDesktop}</span>
+              <span className="hidden md:block">{title}</span>
             </p>
             {isHealthyRecipe && (
               <Badge
@@ -289,10 +267,14 @@ const RecipeCard = memo(({ recipe }: RecipeCardProps) => {
           </div>
 
           <p className="text-muted-foreground text-sm block md:hidden">
-            {truncatedDescMobile}
+            {description.length > 20
+              ? description.slice(0, 20) + "..."
+              : description}
           </p>
           <p className="text-muted-foreground text-sm hidden md:block">
-            {truncatedDescDesktop}
+            {description.length > 50
+              ? description.slice(0, 50) + "..."
+              : description}
           </p>
 
           {isHealthyRecipe && nutrition && (
@@ -321,7 +303,7 @@ const RecipeCard = memo(({ recipe }: RecipeCardProps) => {
         <div className="flex items-center space-x-1 text-sm text-muted-foreground">
           <Clock className="h-3 w-3" />
           <span>
-            {totalTime} {t("common.min")}
+            {prepTime + cookTime} {t("common.min")}
           </span>
         </div>
         <div className="flex items-center space-x-1 text-sm text-muted-foreground md:hidden">
@@ -329,7 +311,7 @@ const RecipeCard = memo(({ recipe }: RecipeCardProps) => {
           <span>{servings}</span>
         </div>
         <div className="md:flex hidden flex-wrap gap-1 justify-end h-16 justify-center items-center">
-          {visibleCategories.map((category, index) => (
+          {categories.slice(0, 2).map((category, index) => (
             <span
               key={index}
               className={`category-pill h-6 ${
@@ -345,15 +327,15 @@ const RecipeCard = memo(({ recipe }: RecipeCardProps) => {
               {category}
             </span>
           ))}
-          {remainingCategories > 0 && (
+          {categories.length > 2 && (
             <span className="category-pill bg-muted text-muted-foreground h-6">
-              +{remainingCategories}
+              +{categories.length - 2}
             </span>
           )}
         </div>
       </CardFooter>
     </Card>
   );
-});
+};
 
 export default RecipeCard;
