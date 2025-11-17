@@ -573,7 +573,7 @@ const translations = {
     "nav.home": "Bosh Sahifa",
     "nav.language": "Til",
     "nav.recipes": "Retseptlar",
-    "nav.nutritionExperts": "Mutaxassislari",
+    "nav.nutritionExperts": "Dietolog",
     "nav.shoppingList": "Ro'yxat",
     "nav.mealPlanner": "Reja",
     "nav.login": "Kirish",
