@@ -1585,17 +1585,24 @@ export interface TelegramAuthResponse {
 export const loginWithTelegram = async (): Promise<TelegramAuthResponse | null> => {
   const tg = getTelegramWebApp();
   if (!tg) {
-    console.warn("Not running in Telegram Mini App");
+    console.warn("❌ Not running in Telegram Mini App");
     return null;
   }
 
+  console.log("✅ Telegram WebApp object:", tg);
+  
   const initData = tg.initData;
+  console.log("🔑 initData:", initData ? "EXISTS (length: " + initData.length + ")" : "EMPTY");
+  
   if (!initData) {
-    console.error("No initData available from Telegram");
+    console.error("❌ No initData available from Telegram");
+    console.log("📱 Telegram user info:", tg.initDataUnsafe?.user);
     return null;
   }
 
   try {
+    console.log("🚀 Sending auth request to:", withBase("telegram-auth/"));
+    
     const response = await fetch(withBase("telegram-auth/"), {
       method: "POST",
       headers: {
@@ -1605,12 +1612,16 @@ export const loginWithTelegram = async (): Promise<TelegramAuthResponse | null> 
       body: JSON.stringify({ init_data: initData }),
     });
 
+    console.log("📡 Response status:", response.status);
+
     if (!response.ok) {
       const error = await response.json().catch(() => ({}));
+      console.error("❌ Auth failed:", error);
       throw new Error(error.detail || "Telegram authentication failed");
     }
 
     const data = await response.json() as TelegramAuthResponse;
+    console.log("✅ Auth successful:", data.user);
 
     // Mini App uchun - localStorage'ga saqlash (Guide bo'yicha)
     setUserLocalStorage({
@@ -1632,7 +1643,7 @@ export const loginWithTelegram = async (): Promise<TelegramAuthResponse | null> 
 
     return data;
   } catch (error) {
-    console.error("Telegram login error:", error);
+    console.error("❌ Telegram login error:", error);
     throw error;
   }
 };
