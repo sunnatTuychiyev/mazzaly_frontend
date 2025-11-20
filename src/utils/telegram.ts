@@ -102,7 +102,7 @@
 // };
 
 ////////////////////////////////////////////////////////////////////
-
+// telegram.ts
 import { getTelegramWebApp, isTelegramMiniApp, type TelegramWebApp } from "./auth";
 
 export const initTelegramMiniApp = (): void => {

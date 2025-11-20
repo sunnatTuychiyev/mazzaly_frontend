@@ -1117,7 +1117,7 @@
 // };
 
 //////////////////////////////////////////////////////////////////////////////////////////////////////
-
+// auth.ts
 import Cookies from "js-cookie";
 
 /** ====== API bazasi ====== */
@@ -1341,8 +1341,9 @@ export const authFetch = async (
     headers.set("Content-Type", "application/json");
   }
   if (token && !headers.has("Authorization")) {
-    // Guide bo'yicha: Bearer prefiksi KERAK EMAS
-    headers.set("Authorization", token);
+    // ✅ Bearer prefiksini qo'shish (standard REST API format)
+    headers.set("Authorization", `Bearer ${token}`);
+    console.log("🔑 Authorization header set:", `Bearer ${token.substring(0, 20)}...`);
   }
 
   const baseInit: RequestInit = {
@@ -1722,7 +1723,12 @@ export interface TelegramLinkResponse {
 
 export const getTelegramLinkURL = async (): Promise<TelegramLinkResponse> => {
   const token = getAccessToken();
-  if (!token) throw new Error("Not authenticated");
+  if (!token) {
+    console.error("❌ No auth token found");
+    throw new Error("Not authenticated");
+  }
+
+  console.log("🔗 Requesting Telegram link from backend...");
 
   const response = await fetch(withBase("mini-app/auth/connect-telegram/link/"), {
     method: "POST",
@@ -1733,10 +1739,23 @@ export const getTelegramLinkURL = async (): Promise<TelegramLinkResponse> => {
     body: JSON.stringify({}),
   });
 
+  console.log("📡 Response status:", response.status);
+
   if (!response.ok) {
     const error = await response.json().catch(() => ({}));
-    throw new Error(error.detail || "Failed to generate Telegram link");
+    console.error("❌ Failed to get Telegram link:", error);
+    
+    // Agar allaqachon bog'langan bo'lsa
+    if (response.status === 400 && error.detail?.toLowerCase().includes("already linked")) {
+      console.log("✅ Account already linked to Telegram");
+      throw new Error("Account already linked to Telegram");
+    }
+    
+    throw new Error(error.detail || error.message || "Failed to generate Telegram link");
   }
 
-  return await response.json();
+  const data = await response.json();
+  console.log("✅ Telegram link generated successfully:", data.deep_link);
+  
+  return data;
 };

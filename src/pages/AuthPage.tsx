@@ -780,7 +780,7 @@
 // export default AuthPage;
 
 //////////////////////////////////////////////////////////////////////////////////////////////////////////
-
+// AuthPage.tsx
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
@@ -932,17 +932,29 @@ const AuthPage = () => {
     refresh: string,
     plan: string
   ) => {
+    const cookieData = {
+      email: user.email,
+      uid: user.id || "no-id",
+      id: user.id || "no-id", // Backup field
+      access,
+      refresh,
+      first_name: user.first_name || user.name || user.email?.split('@')[0] || '',
+      subscription_plan: plan || "standard",
+    };
+    
+    console.log('💾 Saving to cookie:', cookieData);
+    
     Cookies.set(
       "user",
-      JSON.stringify({
-        email: user.email,
-        uid: user.id || "no-id",
-        access,
-        refresh,
-        subscription_plan: plan || "standard",
-      }),
-      { expires: 7 }
+      JSON.stringify(cookieData),
+      { 
+        expires: 7,
+        path: '/',
+        sameSite: 'Lax'
+      }
     );
+    
+    console.log('✅ Cookie saved successfully');
   };
 
   const handleLogin = async () => {
