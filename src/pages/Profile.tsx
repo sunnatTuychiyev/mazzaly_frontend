@@ -647,7 +647,7 @@ import {
 import { useTranslation } from "@/contexts/TranslationContext";
 import MobileBottomNavbar from "@/components/MobileBottomNavbar";
 import EmailLinking from "@/components/EmailLinking";
-import { isTelegramMiniApp, getTelegramLinkURL, authFetch, getAccessToken, logout } from "@/utils/auth";
+import { isTelegramMiniApp, getTelegramLinkURL, authFetch, getAccessToken, logout, getUserCookie, setUserCookie } from "@/utils/auth";
 import { useToast } from "@/hooks/use-toast";
 
 const Profile = () => {
@@ -723,24 +723,39 @@ const Profile = () => {
             console.log("✅ Telegram ID found:", tgId);
             setTelegramId(String(tgId));
             
-            // ✅ Cookie'ga saqlash
-            const cookieData = Cookies.get("user");
-            if (cookieData) {
-              try {
-                const existingUser = JSON.parse(cookieData);
-                const updatedUser = { 
-                  ...existingUser, 
-                  telegram_id: String(tgId),
-                  first_name: firstName 
-                };
-                Cookies.set("user", JSON.stringify(updatedUser), { 
-                  expires: 7,
-                  path: '/',
-                  sameSite: 'Lax'
-                });
-                console.log("✅ Cookie updated with telegram_id:", tgId);
-              } catch (e) {
-                console.error("Failed to update cookie:", e);
+            // ✅ Update storage based on platform
+            if (isTelegramMiniApp()) {
+              // Update localStorage for Telegram Mini App
+              const cookieData = localStorage.getItem("user");
+              if (cookieData) {
+                try {
+                  const existingUser = JSON.parse(cookieData);
+                  const updatedUser = { 
+                    ...existingUser, 
+                    telegram_id: String(tgId),
+                    first_name: firstName 
+                  };
+                  localStorage.setItem("user", JSON.stringify(updatedUser));
+                  console.log("✅ localStorage updated with telegram_id:", tgId);
+                } catch (e) {
+                  console.error("Failed to update localStorage:", e);
+                }
+              }
+            } else {
+              // Update cookie for web users
+              const userCookie = getUserCookie();
+              if (userCookie) {
+                try {
+                  const updatedUser = { 
+                    ...userCookie, 
+                    telegram_id: String(tgId),
+                    first_name: firstName 
+                  };
+                  setUserCookie(updatedUser);
+                  console.log("✅ Cookie updated with telegram_id:", tgId);
+                } catch (e) {
+                  console.error("Failed to update cookie:", e);
+                }
               }
             }
           } else {
@@ -758,41 +773,53 @@ const Profile = () => {
         console.error("❌ Failed to fetch from backend:", error);
       }
       
-      // Fallback: Cookie'dan (agar backend ishlamasa)
-      console.log("🔄 Using data from Cookie...");
-      const cookieData = Cookies.get("user");
-      if (cookieData) {
-        try {
-          const parsedUser = JSON.parse(cookieData);
-          console.log("📦 Cookie data:", parsedUser);
-          
-          setEmail(parsedUser.email || "");
-          
-          const firstName = parsedUser.first_name || 
-                           parsedUser.name || 
-                           parsedUser.username ||
-                           (parsedUser.email ? parsedUser.email.split("@")[0] : "");
-          setName(firstName || "User");
-          
-          // Telegram ID
-          if (parsedUser.telegram_id) {
-            console.log("✅ Telegram ID from cookie:", parsedUser.telegram_id);
-            setTelegramId(String(parsedUser.telegram_id));
-          } else if (parsedUser.email && parsedUser.email.includes("telegram_")) {
-            const match = parsedUser.email.match(/telegram_(\d+)@/);
-            if (match) {
-              console.log("✅ Telegram ID from email:", match[1]);
-              setTelegramId(match[1]);
-            }
-          } else {
-            console.log("⚠️ No telegram_id found in cookie");
-            setTelegramId(null);
+      // Fallback to storage if backend fails
+      console.warn("⚠️ Backend fetch failed, falling back to storage");
+      
+      // Get user data from appropriate storage
+      let userData = null;
+      if (isTelegramMiniApp()) {
+        const cookieData = localStorage.getItem("user");
+        if (cookieData) {
+          try {
+            userData = JSON.parse(cookieData);
+            console.log("📦 localStorage data:", userData);
+          } catch (err) {
+            console.error("❌ Failed to parse localStorage:", err);
           }
-        } catch (err) {
-          console.error("❌ Failed to parse cookie:", err);
         }
       } else {
-        console.warn("⚠️ No user cookie found");
+        userData = getUserCookie();
+        if (userData) {
+          console.log("📦 Cookie data:", userData);
+        }
+      }
+      
+      if (userData) {
+        setEmail(userData.email || "");
+        
+        const firstName = userData.first_name || 
+                         userData.name || 
+                         userData.username ||
+                         (userData.email ? userData.email.split("@")[0] : "");
+        setName(firstName || "User");
+        
+        // Telegram ID
+        if (userData.telegram_id) {
+          console.log("✅ Telegram ID from storage:", userData.telegram_id);
+          setTelegramId(String(userData.telegram_id));
+        } else if (userData.email && userData.email.includes("telegram_")) {
+          const match = userData.email.match(/telegram_(\d+)@/);
+          if (match) {
+            console.log("✅ Telegram ID from email:", match[1]);
+            setTelegramId(match[1]);
+          }
+        } else {
+          console.log("⚠️ No telegram_id found in storage");
+          setTelegramId(null);
+        }
+      } else {
+        console.warn("⚠️ No user data found in storage");
       }
     };
     

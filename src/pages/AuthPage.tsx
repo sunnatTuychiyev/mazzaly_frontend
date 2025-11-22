@@ -795,7 +795,7 @@ import {
 import { Loader2 } from "lucide-react";
 import Cookies from "js-cookie";
 import { useToast } from "@/hooks/use-toast";
-import { isTelegramMiniApp, hasTelegramInitData, getAccessToken, setUserSessionStorage } from "@/utils/auth";
+import { isTelegramMiniApp, setUserCookie, setUserLocalStorage, getAccessToken, hasTelegramInitData } from "@/utils/auth";
 import { useTelegramAuth } from "@/hooks/useTelegramAuth";
 
 const API_BASE_URL = "https://api.mazzaly.uz/api";
@@ -1016,13 +1016,25 @@ const AuthPage = () => {
 
       if (!access || !refresh) throw new Error(t.tokenError);
 
-      setUserSessionStorage({
-        email: user.email,
-        uid: user.id || "no-id",
-        access,
-        refresh,
-        subscription_plan: plan || "standard",
-      });
+      // Save to appropriate storage based on platform
+      if (isTelegramMiniApp()) {
+        setUserLocalStorage({
+          email: user.email,
+          uid: user.id || "no-id",
+          access,
+          refresh,
+          subscription_plan: plan || "standard",
+        });
+      } else {
+        setUserCookie({
+          email: user.email,
+          uid: user.id || "no-id",
+          access,
+          refresh,
+          subscription_plan: plan || "standard",
+        });
+      }
+      
       toast({
         title: t.loginSuccessTitle,
         description: t.loginSuccessDescription,
@@ -1032,7 +1044,7 @@ const AuthPage = () => {
       console.log('🔐 Login successful - checking token storage:', {
         savedToken: access.substring(0, 20) + '...',
         getAccessToken: getAccessToken(),
-        storageType: isTelegramMiniApp() ? 'localStorage' : 'sessionStorage',
+        storageType: isTelegramMiniApp() ? 'localStorage' : 'cookie',
         isTelegramMiniApp: isTelegramMiniApp()
       });
       

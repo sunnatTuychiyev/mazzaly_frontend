@@ -41,8 +41,7 @@
 import { Navigate, useLocation } from "react-router-dom";
 import { ReactNode, useEffect, useState } from "react";
 import Cookies from "js-cookie";
-import { getAccessToken, authFetch, getSubscriptionPlan, isTelegramMiniApp } from "@/utils/auth";
-import { useTelegramAuth } from "@/hooks/useTelegramAuth";
+import { getAccessToken, getSubscriptionPlan, isTelegramMiniApp } from "@/utils/auth";
 
 type Props = {
   children: ReactNode;
@@ -59,9 +58,6 @@ type Props = {
 const ProtectedRoute = ({ children, requireSubscription, probeUrl }: Props) => {
   const location = useLocation();
   const token = getAccessToken();
-  
-  // Use Telegram auth hook to check authentication status
-  const { isAuthenticating, isAuthenticated } = useTelegramAuth();
 
   const [checking, setChecking] = useState<boolean>(!!(requireSubscription && probeUrl));
   const [allowedByProbe, setAllowedByProbe] = useState<boolean | null>(null);
@@ -75,7 +71,14 @@ const ProtectedRoute = ({ children, requireSubscription, probeUrl }: Props) => {
       }
       try {
         const lang = Cookies.get("language") || "uz";
-        const res = await authFetch(`${probeUrl}?lang=${lang}`, { method: "GET" });
+        const token = getAccessToken();
+        const res = await fetch(`${import.meta.env.VITE_LOCAL_API_URL || 'https://api.mazzaly.uz/api'}${probeUrl}?lang=${lang}`, { 
+          method: "GET",
+          headers: {
+            'Authorization': `Bearer ${token}`,
+            'Content-Type': 'application/json'
+          }
+        });
         if (!mounted) return;
         setAllowedByProbe(res.ok);
       } catch {
@@ -91,27 +94,14 @@ const ProtectedRoute = ({ children, requireSubscription, probeUrl }: Props) => {
     };
   }, [token, location.pathname, requireSubscription, probeUrl]);
 
-  // If in Telegram Mini App and still authenticating, show loading
-  if (isTelegramMiniApp() && isAuthenticating) {
-    console.log('⏳ ProtectedRoute: Telegram authentication in progress...');
-    return (
-      <div className="min-h-screen flex items-center justify-center">
-        <div className="text-center">
-          <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary mx-auto mb-4"></div>
-          <p className="text-muted-foreground">Telegram'dan kirish...</p>
-        </div>
-      </div>
-    );
-  }
-
   // Check if we have a token
   if (!token) {
     console.log('🚫 ProtectedRoute: No token found, redirecting to login');
     console.log('🔍 Token check details:', {
       token: token,
       isTelegramMiniApp: isTelegramMiniApp(),
-      // For web users, token is in sessionStorage, for Telegram users in localStorage
-      storageType: isTelegramMiniApp() ? 'localStorage' : 'sessionStorage'
+      // For web users, token is in cookies, for Telegram users in localStorage
+      storageType: isTelegramMiniApp() ? 'localStorage' : 'cookie'
     });
     return (
       <Navigate
@@ -126,7 +116,7 @@ const ProtectedRoute = ({ children, requireSubscription, probeUrl }: Props) => {
   console.log('🔍 ProtectedRoute token details:', {
     token: token.substring(0, 20) + '...',
     isTelegramMiniApp: isTelegramMiniApp(),
-    storageType: isTelegramMiniApp() ? 'localStorage' : 'sessionStorage'
+    storageType: isTelegramMiniApp() ? 'localStorage' : 'cookie'
   });
 
   if (!requireSubscription || requireSubscription.length === 0) {

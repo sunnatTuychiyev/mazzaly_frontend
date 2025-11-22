@@ -1176,7 +1176,8 @@ export const getUserSessionStorage = (): UserCookie | null => {
     const refresh = sessionStorage.getItem("refresh_token");
     const userStr = sessionStorage.getItem("user");
     
-    if (!access || !userStr) return null;
+    // Return null if access token is missing or invalid
+    if (!access || access === 'null' || access === 'undefined' || !userStr) return null;
     
     const user = JSON.parse(userStr);
     
@@ -1237,7 +1238,8 @@ export const getUserLocalStorage = (): UserCookie | null => {
     const refresh = localStorage.getItem("refresh_token");
     const userStr = localStorage.getItem("user");
     
-    if (!access || !userStr) return null;
+    // Return null if access token is missing or invalid
+    if (!access || access === 'null' || access === 'undefined' || !userStr) return null;
     
     const user = JSON.parse(userStr);
     
@@ -1258,13 +1260,6 @@ export const logout = () => {
   // Cookie'ni o'chirish (Web)
   Cookies.remove(COOKIE_NAME);
   
-  // sessionStorage'ni o'chirish (Web)
-  if (typeof window !== "undefined" && window.sessionStorage) {
-    sessionStorage.removeItem("access_token");
-    sessionStorage.removeItem("refresh_token");
-    sessionStorage.removeItem("user");
-  }
-  
   // localStorage'ni o'chirish (Mini App)
   if (typeof window !== "undefined" && window.localStorage) {
     localStorage.removeItem("access_token");
@@ -1284,12 +1279,12 @@ export const getAccessToken = (): string | null => {
       console.log('🔑 getAccessToken: Telegram Mini App mode, token:', validToken ? 'EXISTS' : 'NOT FOUND');
       return validToken;
     }
-    // Web saytda sessionStorage'dan (temporary test)
-    const userSession = getUserSessionStorage();
-    const token = userSession?.access || null;
-    console.log('🔑 getAccessToken: Web mode (sessionStorage), data exists:', !!userSession, 'token exists:', !!token);
-    if (userSession) {
-      console.log('🔑 Session data:', { email: userSession.email, uid: userSession.uid, hasAccess: !!userSession.access });
+    // Web saytda cookie'dan (persistent storage)
+    const userCookie = getUserCookie();
+    const token = userCookie?.access || null;
+    console.log('🔑 getAccessToken: Web mode (cookie), data exists:', !!userCookie, 'token exists:', !!token);
+    if (userCookie) {
+      console.log('🔑 Cookie data:', { email: userCookie.email, uid: userCookie.uid, hasAccess: !!userCookie.access });
     }
     return token;
   } catch (error) {
@@ -1305,10 +1300,10 @@ export const getRefreshToken = (): string | null => {
       const token = localStorage.getItem("refresh_token");
       return token && token !== 'null' && token !== 'undefined' ? token : null;
     }
-    // Web saytda sessionStorage'dan
-    const userSession = getUserSessionStorage();
-    const token = userSession?.refresh || null;
-    console.log('🔄 getRefreshToken: Web mode (sessionStorage), token exists:', !!token);
+    // Web saytda cookie'dan
+    const userCookie = getUserCookie();
+    const token = userCookie?.refresh || null;
+    console.log('🔄 getRefreshToken: Web mode (cookie), token exists:', !!token);
     return token;
   } catch (error) {
     console.error('❌ Error getting refresh token:', error);
@@ -1403,16 +1398,10 @@ export const refreshAccessToken = async (): Promise<string | null> => {
         
         const data = await res.json().catch(() => ({}));
         if (data.access) {
-          // Update both storage types
+          // Update cookie for web users
           const user = getUserCookie();
           if (user) {
             setUserCookie({ ...user, access: data.access });
-          }
-          
-          // Update sessionStorage for web users
-          const userSession = getUserSessionStorage();
-          if (userSession) {
-            setUserSessionStorage({ ...userSession, access: data.access });
           }
           
           // Update localStorage for Telegram Mini App
@@ -1624,11 +1613,7 @@ export const getSubscriptionPlan = (): "standard" | "healthy" | "premium" => {
     const userData = getUserLocalStorage();
     return (userData?.subscription_plan as any) ?? "standard";
   }
-  // Web users - check sessionStorage first, then cookies
-  const userSession = getUserSessionStorage();
-  if (userSession?.subscription_plan) {
-    return userSession.subscription_plan as any;
-  }
+  // Web users - check cookies
   const userCookie = getUserCookie();
   return (userCookie?.subscription_plan as any) ?? "standard";
 };
@@ -1640,12 +1625,14 @@ export const isTelegramMiniApp = (): boolean => {
                        typeof (window as any).Telegram !== "undefined" && 
                        typeof (window as any).Telegram.WebApp !== "undefined";
   
-  // Fallback detection: Check UserAgent for Telegram
+  // Only check UserAgent if we're actually in a webview context
+  // This prevents false positives when opening Telegram links in regular browsers
   const isTelegramUserAgent = typeof navigator !== "undefined" && 
-                              navigator.userAgent.includes('Telegram');
+                              navigator.userAgent.includes('Telegram') &&
+                              hasWebAppSDK; // Only consider UA if WebApp SDK exists
   
-  // Final decision: prefer WebApp SDK, fallback to UserAgent
-  const isInTelegram = hasWebAppSDK || isTelegramUserAgent;
+  // Final decision: require WebApp SDK for Mini App detection
+  const isInTelegram = hasWebAppSDK;
   
   console.log('🔍 isTelegramMiniApp:', isInTelegram ? 'YES' : 'NO', {
     hasWindow: typeof window !== "undefined",
