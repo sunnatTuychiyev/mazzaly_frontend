@@ -41,8 +41,19 @@ const RecipePage = () => {
 
   useEffect(() => {
     if (!id) return;
-    getRecipeById(id)
-      .then((data) => {
+    
+    let cancelled = false;
+    
+    const fetchRecipe = async () => {
+      try {
+        console.log(`🔍 RecipePage: Fetching recipe ${id}`);
+        const data = await getRecipeById(id);
+        
+        if (cancelled) {
+          console.log(`❌ RecipePage: Request cancelled for recipe ${id}`);
+          return;
+        }
+        
         if (!data) return;
 
         if ("error" in data) {
@@ -61,17 +72,31 @@ const RecipePage = () => {
           return;
         }
 
+        console.log(`✅ RecipePage: Recipe ${id} loaded successfully`);
         setRecipe(data);
-      })
-      .catch(() => {
-        toast({
-          variant: "destructive",
-          title: t("profile.invalidSubscription"),
-        });
-        navigate(-1);
-      })
-      .finally(() => setLoading(false));
-  }, [id, navigate, t, toast]);
+      } catch (error) {
+        if (!cancelled) {
+          console.error(`❌ RecipePage: Error fetching recipe ${id}:`, error);
+          toast({
+            variant: "destructive",
+            title: t("profile.invalidSubscription"),
+          });
+          navigate(-1);
+        }
+      } finally {
+        if (!cancelled) {
+          setLoading(false);
+        }
+      }
+    };
+
+    fetchRecipe();
+    
+    return () => {
+      cancelled = true;
+      console.log(`🚫 RecipePage: Cleanup for recipe ${id}`);
+    };
+  }, [id]); // Remove navigate, t, toast to prevent unnecessary re-renders
 
   const handleAddToShoppingList = (recipeId: string) => {
     navigate(`/shopping-list?recipe=${recipeId}`);

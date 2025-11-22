@@ -1216,21 +1216,35 @@ export const logout = () => {
 };
 
 export const getAccessToken = (): string | null => {
-  // Telegram Mini App'da localStorage'dan
-  if (isTelegramMiniApp()) {
-    return localStorage.getItem("access_token");
+  try {
+    // Telegram Mini App'da localStorage'dan
+    if (isTelegramMiniApp()) {
+      const token = localStorage.getItem("access_token");
+      return token && token !== 'null' && token !== 'undefined' ? token : null;
+    }
+    // Web saytda Cookie'dan
+    const userCookie = getUserCookie();
+    return userCookie?.access || null;
+  } catch (error) {
+    console.error('❌ Error getting access token:', error);
+    return null;
   }
-  // Web saytda Cookie'dan
-  return getUserCookie()?.access || null;
 };
 
 export const getRefreshToken = (): string | null => {
-  // Telegram Mini App'da localStorage'dan
-  if (isTelegramMiniApp()) {
-    return localStorage.getItem("refresh_token");
+  try {
+    // Telegram Mini App'da localStorage'dan
+    if (isTelegramMiniApp()) {
+      const token = localStorage.getItem("refresh_token");
+      return token && token !== 'null' && token !== 'undefined' ? token : null;
+    }
+    // Web saytda Cookie'dan
+    const userCookie = getUserCookie();
+    return userCookie?.refresh || null;
+  } catch (error) {
+    console.error('❌ Error getting refresh token:', error);
+    return null;
   }
-  // Web saytda Cookie'dan
-  return getUserCookie()?.refresh || null;
 };
 
 /** ====== URL helper: relative -> absolute ( /api/api/ bo‘lib ketmasin ) ====== */
@@ -1289,10 +1303,15 @@ export const refreshAccessToken = async (): Promise<string | null> => {
     refreshPromise = (async () => {
       const refresh = getRefreshToken();
       if (!refresh) {
+        console.warn('⚠️ No refresh token available');
         logout();
         return null;
       }
+      
       try {
+        const controller = new AbortController();
+        const timeoutId = setTimeout(() => controller.abort(), 10000); // 10s timeout
+        
         const res = await fetch(withBase("token/refresh/"), {
           method: "POST",
           headers: {
@@ -1300,19 +1319,42 @@ export const refreshAccessToken = async (): Promise<string | null> => {
             Accept: "application/json",
           },
           body: JSON.stringify({ refresh }),
+          signal: controller.signal,
         });
-        const data = await res.json().catch(() => ({}));
+        
+        clearTimeout(timeoutId);
+        
         if (!res.ok) {
-          if (res.status === 401) logout();
+          if (res.status === 401) {
+            console.warn('⚠️ Refresh token expired - logging out');
+            logout();
+          }
           return null;
         }
+        
+        const data = await res.json().catch(() => ({}));
         if (data.access) {
+          // Update both storage types
           const user = getUserCookie();
-          if (user) setUserCookie({ ...user, access: data.access });
+          if (user) {
+            setUserCookie({ ...user, access: data.access });
+          }
+          
+          // Update localStorage for Telegram Mini App
+          if (isTelegramMiniApp()) {
+            localStorage.setItem("access_token", data.access);
+          }
+          
+          console.log('✅ Token refreshed successfully');
           return data.access as string;
         }
-      } catch (e) {
-        console.error(e);
+        
+      } catch (e: any) {
+        if (e.name === 'AbortError') {
+          console.error('❌ Token refresh timed out');
+        } else {
+          console.error('❌ Token refresh failed:', e);
+        }
       }
       return null;
     })().finally(() => {
@@ -1517,6 +1559,16 @@ export const isTelegramMiniApp = (): boolean => {
          typeof (window as any).Telegram.WebApp !== "undefined";
 };
 
+/** ====== Check if Telegram Init Data is Available ====== */
+export const hasTelegramInitData = (): boolean => {
+  if (!isTelegramMiniApp()) return false;
+  
+  const tg = getTelegramWebApp();
+  if (!tg) return false;
+  
+  return !!(tg.initData && tg.initData.length > 0);
+};
+
 /** ====== Telegram WebApp Interface ====== */
 export interface TelegramWebApp {
   initData: string;
@@ -1583,26 +1635,48 @@ export interface TelegramAuthResponse {
   };
 }
 
-export const loginWithTelegram = async (): Promise<TelegramAuthResponse | null> => {
-  const tg = getTelegramWebApp();
-  if (!tg) {
-    console.warn("❌ Not running in Telegram Mini App");
-    return null;
-  }
-
-  console.log("✅ Telegram WebApp object:", tg);
-  
-  const initData = tg.initData;
-  console.log("🔑 initData:", initData ? "EXISTS (length: " + initData.length + ")" : "EMPTY");
-  
-  if (!initData) {
-    console.error("❌ No initData available from Telegram");
-    console.log("📱 Telegram user info:", tg.initDataUnsafe?.user);
-    return null;
-  }
-
+/** ====== Telegram Auto Authentication ====== */
+export const authenticateWithTelegram = async (): Promise<TelegramAuthResponse | null> => {
   try {
-    console.log("🚀 Sending auth request to:", withBase("telegram-auth/"));
+    // Check if we're in Telegram Mini App
+    if (!isTelegramMiniApp()) {
+      console.log("🌐 Not running in Telegram Mini App - skipping Telegram auth");
+      return null;
+    }
+
+    const tg = getTelegramWebApp();
+    if (!tg) {
+      console.warn("❌ Telegram WebApp object not available");
+      return null;
+    }
+
+    // Call Telegram.WebApp.ready() as required
+    try {
+      tg.ready();
+      console.log("📱 Telegram WebApp.ready() called");
+    } catch (e) {
+      console.warn("⚠️ Failed to call Telegram.WebApp.ready():", e);
+    }
+    
+    // Check if init data exists and is not empty
+    const initData = tg.initData;
+    console.log("🔑 Checking initData:", initData ? `EXISTS (length: ${initData.length})` : "EMPTY or MISSING");
+    
+    if (!initData || initData.length === 0) {
+      console.log("⚠️ No init_data available - continuing in normal web mode");
+      return null;
+    }
+
+    console.log("🔐 Starting automatic Telegram authentication...");
+
+    // Add request timeout
+    const controller = new AbortController();
+    const timeoutId = setTimeout(() => {
+      controller.abort();
+      console.warn("⚠️ Telegram auth request timed out");
+    }, 15000); // 15s timeout
+
+    console.log("🚀 Sending POST request to /telegram-auth/");
     
     const response = await fetch(withBase("telegram-auth/"), {
       method: "POST",
@@ -1611,46 +1685,102 @@ export const loginWithTelegram = async (): Promise<TelegramAuthResponse | null> 
         Accept: "application/json",
       },
       body: JSON.stringify({ init_data: initData }),
+      signal: controller.signal,
     });
-
+    
+    clearTimeout(timeoutId);
     console.log("📡 Response status:", response.status);
 
     if (!response.ok) {
-      const error = await response.json().catch(() => ({}));
-      console.error("❌ Auth failed:", error);
-      throw new Error(error.detail || "Telegram authentication failed");
+      const error = await response.json().catch(() => ({ detail: "Unknown error" }));
+      console.warn("⚠️ Telegram auth failed:", error);
+      
+      // If 400 Invalid init data - continue in web mode gracefully
+      if (response.status === 400) {
+        console.log("📝 Invalid init data (400) - continuing in web mode");
+        return null;
+      }
+      
+      // For other errors, also continue gracefully
+      console.log("📝 Auth failed - continuing in web mode");
+      return null;
     }
 
     const data = await response.json() as TelegramAuthResponse;
-    console.log("✅ Auth successful:", data.user);
-
-    // Mini App uchun - localStorage'ga saqlash (Guide bo'yicha)
-    setUserLocalStorage({
-      email: data.user.email || `telegram_${data.user.telegram_id}@mazzaly.uz`,
-      uid: data.user.id,
-      access: data.access,
-      refresh: data.refresh,
-      subscription_plan: "standard", // Default, backend will update if needed
+    
+    // Validate response data
+    if (!data.access || !data.user || !data.user.id) {
+      console.error("❌ Invalid response format from /telegram-auth/");
+      return null;
+    }
+    
+    console.log("✅ Telegram authentication successful!", {
+      user_id: data.user.id,
+      email: data.user.email,
+      telegram_id: data.user.telegram_id
     });
 
-    // Cookie'ga ham saqlash (agar kerak bo'lsa)
-    setUserCookie({
-      email: data.user.email || `telegram_${data.user.telegram_id}@mazzaly.uz`,
-      uid: data.user.id,
-      access: data.access,
-      refresh: data.refresh,
-      subscription_plan: "standard",
-    });
+    try {
+      // Save access token to localStorage (as per requirements)
+      localStorage.setItem("access_token", data.access);
+      if (data.refresh) {
+        localStorage.setItem("refresh_token", data.refresh);
+      }
+      
+      // Store user object in localStorage for Telegram Mini App
+      const userData = {
+        id: data.user.id,
+        email: data.user.email,
+        telegram_id: data.user.telegram_id,
+        first_name: data.user.first_name,
+        last_name: data.user.last_name,
+        username: data.user.username,
+        subscription_plan: "standard" // Backend will update if needed
+      };
+      localStorage.setItem("user", JSON.stringify(userData));
 
+      // Also save to cookie for compatibility
+      setUserCookie({
+        email: data.user.email || `telegram_${data.user.telegram_id}@mazzaly.uz`,
+        uid: data.user.id,
+        access: data.access,
+        refresh: data.refresh,
+        subscription_plan: "standard",
+      });
+
+      console.log("💾 User data saved to localStorage and cookies");
+      
+    } catch (storageError) {
+      console.error("❌ Failed to save user data:", storageError);
+      // Clear any partial data
+      try {
+        localStorage.removeItem("access_token");
+        localStorage.removeItem("refresh_token");
+        localStorage.removeItem("user");
+      } catch (e) {
+        // Ignore cleanup errors
+      }
+      return null;
+    }
+    
     return data;
-  } catch (error) {
-    console.error("❌ Telegram login error:", error);
-    throw error;
+    
+  } catch (error: any) {
+    if (error.name === 'AbortError') {
+      console.warn("⚠️ Telegram authentication timed out");
+    } else {
+      console.warn("⚠️ Telegram authentication error:", error);
+    }
+    // Don't throw - continue in web mode gracefully
+    return null;
   }
 };
 
+// Keep the old function for backward compatibility
+export const loginWithTelegram = authenticateWithTelegram;
+
 /** ====== Email Linking (for Telegram users) ====== */
-export const sendEmailOTP = async (email: string): Promise<{ message: string; email: string; expires_in: number }> => {
+export const sendEmailOTP = async (email: string, password: string): Promise<{ message: string; email: string; expires_in: number }> => {
   const token = getAccessToken();
   if (!token) throw new Error("Not authenticated");
 
@@ -1660,7 +1790,7 @@ export const sendEmailOTP = async (email: string): Promise<{ message: string; em
       "Content-Type": "application/json",
       Authorization: token, // No "Bearer " prefix per guide
     },
-    body: JSON.stringify({ email }),
+    body: JSON.stringify({ email, password }),
   });
 
   if (!response.ok) {

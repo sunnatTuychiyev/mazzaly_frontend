@@ -106,26 +106,32 @@ interface EmailLinkingProps {
 
 const EmailLinking = ({ currentEmail }: EmailLinkingProps) => {
   const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
   const [otp, setOtp] = useState("");
   const [step, setStep] = useState<"input" | "verify">("input");
   const [isLoading, setIsLoading] = useState(false);
   const { toast } = useToast();
 
-  // Agar allaqachon email ulangan bo'lsa
-  if (currentEmail && !currentEmail.includes("telegram_")) {
+  // Agar allaqachon haqiqiy email ulangan bo'lsa
+  if (currentEmail && !currentEmail.includes("telegram_") && !currentEmail.endsWith("@telegram.local")) {
     return (
-      <Card className="shadow-sm border border-gray-200 rounded-2xl">
+      <Card className="shadow-sm border border-green-500 rounded-2xl">
         <CardContent className="pt-6">
           <div className="flex items-center gap-3 text-green-600">
             <CheckCircle2 className="w-5 h-5" />
             <div>
-              <p className="text-sm font-medium">Email ulangan</p>
+              <p className="text-sm font-medium">✅ Email ulangan</p>
               <p className="text-xs text-muted-foreground">{currentEmail}</p>
             </div>
           </div>
         </CardContent>
       </Card>
     );
+  }
+
+  // Agar @telegram.local email bo'lmasa, "Email ulash" tugmasini ko'rsatmaymiz
+  if (!currentEmail || (!currentEmail.includes("telegram_") && !currentEmail.endsWith("@telegram.local"))) {
+    return null; // Hech narsa ko'rsatmaymiz
   }
 
   const handleSendOTP = async () => {
@@ -138,9 +144,18 @@ const EmailLinking = ({ currentEmail }: EmailLinkingProps) => {
       return;
     }
 
+    if (!password || password.length < 8) {
+      toast({
+        variant: "destructive",
+        title: "Xato",
+        description: "Parol kamida 8 ta belgidan iborat bo'lishi kerak",
+      });
+      return;
+    }
+
     setIsLoading(true);
     try {
-      await sendEmailOTP(email);
+      await sendEmailOTP(email, password);
       setStep("verify");
       toast({
         title: "Kod yuborildi",
@@ -194,24 +209,38 @@ const EmailLinking = ({ currentEmail }: EmailLinkingProps) => {
           <div className="space-y-4">
             <div className="flex items-center gap-2 text-sm text-muted-foreground mb-3">
               <Mail className="w-4 h-4" />
-              <p>Email manzilingizni ulang</p>
+              <p>📧 Email va parol ulang</p>
             </div>
-            <Input
-              type="email"
-              placeholder="email@example.com"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              disabled={isLoading}
-              className="rounded-xl"
-            />
+            <div className="space-y-3">
+              <Input
+                type="email"
+                placeholder="email@example.com"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                disabled={isLoading}
+                className="rounded-xl"
+              />
+              <Input
+                type="password"
+                placeholder="Parolingiz (kamida 8 ta belgi)"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                disabled={isLoading}
+                className="rounded-xl"
+                minLength={8}
+              />
+            </div>
             <Button
               onClick={handleSendOTP}
               disabled={isLoading}
-              className="w-full rounded-xl"
+              className="w-full rounded-xl bg-blue-600 hover:bg-blue-700"
             >
               {isLoading && <Loader2 className="w-4 h-4 mr-2 animate-spin" />}
-              Tasdiqlash kodi yuborish
+              📧 Email ulash
             </Button>
+            <p className="text-xs text-muted-foreground text-center">
+              Keyin web saytga ham shu email/parol orqali kira olasiz
+            </p>
           </div>
         ) : (
           <div className="space-y-4">

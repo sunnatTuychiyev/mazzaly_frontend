@@ -25,19 +25,19 @@ const Index = () => {
   const { t, language } = useTranslation();
   const location = useLocation();
   const navigate = useNavigate();
-  const { data: rawRecipes = [], isLoading, error } = useRecipeCards();
+  const { data: rawRecipes = [], isLoading, error, hasNext, isLoadingMore, loadMore: loadMoreFromAPI } = useRecipeCards();
 
   const [shuffledRecipes, setShuffledRecipes] = useState<Recipe[]>([]);
   const [filteredRecipes, setFilteredRecipes] = useState<Recipe[]>([]);
   const [visibleRecipes, setVisibleRecipes] = useState<Recipe[]>([]);
   const [searchText, setSearchText] = useState("");
   const [selectedCategory, setSelectedCategory] = useState<string | null>(null);
-  const [isFetchingMore, setIsFetchingMore] = useState(false);
+  // isFetchingMore removed - using isLoadingMore from hook
   const [isModalOpen, setIsModalOpen] = useState(false);
   const { initialVisibleCount = ITEMS_PER_LOAD } = useScrollWithVisibleCount();
   const [isMobile, setIsMobile] = useState(window.innerWidth < 768);
 
-  const localizedCategories = categories[language] || categories.en;
+  const localizedCategories = categories[language] || categories.uz;
 
   const userSubscriptionPlan = getUserSubscriptionPlan();
 
@@ -100,11 +100,11 @@ const Index = () => {
       );
     }
 
+    console.log(`🔍 Filtering: total=${shuffledRecipes.length}, filtered=${filtered.length}`);
     setFilteredRecipes(filtered);
-    const visibleCount =
-      initialVisibleCount > 0 ? initialVisibleCount : ITEMS_PER_LOAD;
-    setVisibleRecipes(filtered.slice(0, visibleCount));
-  }, [shuffledRecipes, searchText, selectedCategory, initialVisibleCount]);
+    // ✅ Don't slice here - show all loaded recipes after filtering
+    setVisibleRecipes(filtered);
+  }, [shuffledRecipes, searchText, selectedCategory]);
 
   const handleSearchChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const value = e.target.value;
@@ -114,19 +114,28 @@ const Index = () => {
     navigate({ search: params.toString() }, { replace: true });
   };
 
-  const loadMoreRecipes = useCallback(() => {
-    if (isFetchingMore || visibleRecipes.length >= filteredRecipes.length)
+  const loadMoreRecipes = useCallback(async () => {
+    console.log(`🔄 LoadMore clicked: visible=${visibleRecipes.length}, filtered=${filteredRecipes.length}, hasNext=${hasNext}`);
+    
+    if (isLoadingMore) {
+      console.log(`⚠️ Already fetching, skipping...`);
       return;
-
-    setIsFetchingMore(true);
-    setTimeout(() => {
-      setVisibleRecipes((prev) => [
-        ...prev,
-        ...filteredRecipes.slice(prev.length, prev.length + ITEMS_PER_LOAD),
-      ]);
-      setIsFetchingMore(false);
-    }, 400);
-  }, [filteredRecipes, visibleRecipes, isFetchingMore]);
+    }
+    
+    // Simplified logic: always use backend pagination
+    if (hasNext) {
+      console.log(`📄 Loading next page from backend...`);
+      try {
+        await loadMoreFromAPI();
+        console.log(`✅ Next page loaded successfully`);
+      } catch (e) {
+        console.error('❌ Failed to load more recipes:', e);
+      }
+      // Note: isLoadingMore is managed by the hook, no need to set it manually
+    } else {
+      console.log(`🏁 No more pages available`);
+    }
+  }, [isLoadingMore, hasNext, loadMoreFromAPI, visibleRecipes.length, filteredRecipes.length]);
 
   return (
     <div className="min-h-screen bg-white pb-20">
@@ -206,14 +215,14 @@ const Index = () => {
               ))}
             </div>
 
-            {visibleRecipes.length < filteredRecipes.length && (
+            {hasNext && (
               <div className="text-center py-10">
                 <Button
                   onClick={loadMoreRecipes}
-                  disabled={isFetchingMore}
+                  disabled={isLoadingMore}
                   className="w-1/2 md:w-1/3"
                 >
-                  {isFetchingMore ? `${t('recipe.loading')}` : `${t("showMore")}`}
+                  {isLoadingMore ? `${t('recipe.loading')}...` : `${t("showMore")}`}
                 </Button>
               </div>
             )}
@@ -250,7 +259,10 @@ const Index = () => {
               {localizedCategories.map((category, idx) => (
                 <Button
                   key={`${category}-${idx}`}
-                  // onClick={() => onSelectCategory(category)}
+                  onClick={() => {
+                    setSelectedCategory(category);
+                    setIsModalOpen(false);
+                  }}
                   variant={
                     selectedCategory === category ? "default" : "outline"
                   }

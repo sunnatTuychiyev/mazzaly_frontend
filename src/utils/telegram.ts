@@ -99,23 +99,34 @@
 //   } else {
 //     tg.MainButton.hideProgress();
 //   }
-// };
-
 ////////////////////////////////////////////////////////////////////
 // telegram.ts
 import { getTelegramWebApp, isTelegramMiniApp, type TelegramWebApp } from "./auth";
 
 export const initTelegramMiniApp = (): void => {
-  if (!isTelegramMiniApp()) return;
+  if (!isTelegramMiniApp()) {
+    console.log('🌐 Not in Telegram Mini App - skipping initialization');
+    return;
+  }
 
   const tg = getTelegramWebApp();
-  if (!tg) return;
+  if (!tg) {
+    console.warn('❌ Telegram WebApp object not available');
+    return;
+  }
 
+  console.log('📱 Initializing Telegram Mini App...');
+
+  // Expand the web app to full height
   tg.expand();
 
+  // Call ready() to signal that the Mini App is ready
   tg.ready();
-
+  
+  // Apply Telegram theme colors (optional)
   applyTelegramTheme(tg);
+
+  console.log('✅ Telegram Mini App initialized successfully');
 };
 
 export const applyTelegramTheme = (tg?: TelegramWebApp): void => {

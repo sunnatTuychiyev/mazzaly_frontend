@@ -1,0 +1,108 @@
+import { useState, useEffect, useCallback, useRef } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { 
+  isTelegramMiniApp, 
+  hasTelegramInitData, 
+  authenticateWithTelegram, 
+  getAccessToken,
+  TelegramAuthResponse 
+} from '@/utils/auth';
+
+export interface UseTelegramAuthReturn {
+  isAuthenticating: boolean;
+  isAuthenticated: boolean;
+  error: string | null;
+  authData: TelegramAuthResponse | null;
+}
+
+export const useTelegramAuth = (): UseTelegramAuthReturn => {
+  const [isAuthenticating, setIsAuthenticating] = useState(false);
+  const [isAuthenticated, setIsAuthenticated] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [authData, setAuthData] = useState<TelegramAuthResponse | null>(null);
+  const navigate = useNavigate();
+  const hasAttempted = useRef(false);
+
+  const handleTelegramAuth = useCallback(async () => {
+      // Prevent multiple simultaneous auth attempts
+      if (hasAttempted.current) {
+        return;
+      }
+      hasAttempted.current = true;
+
+      // 1️⃣ Check for Telegram Init Data
+      if (!isTelegramMiniApp()) {
+        console.log('🌐 Not in Telegram Mini App - website works in normal mode');
+        return;
+      }
+
+      // Check if already authenticated
+      const existingToken = getAccessToken();
+      if (existingToken) {
+        console.log('✅ Already authenticated - skipping auth');
+        setIsAuthenticated(true);
+        return;
+      }
+
+      // Check if init data exists and is not empty
+      if (!hasTelegramInitData()) {
+        console.log('📝 No Telegram init data - website works in normal mode');
+        return;
+      }
+
+      // 2️⃣ Automatic Telegram Authentication
+      console.log('🔐 Telegram init data found - starting automatic authentication...');
+      setIsAuthenticating(true);
+      setError(null);
+
+      try {
+        const result = await authenticateWithTelegram();
+        
+        if (result) {
+          console.log('✅ Telegram authentication successful');
+          setAuthData(result);
+          setIsAuthenticated(true);
+          
+          // Automatically redirect to home/profile
+          console.log('🏠 Redirecting to home page...');
+          navigate('/', { replace: true });
+          
+        } else {
+          // 3️⃣ If authentication fails - continue normally in web mode
+          console.log('📝 Telegram auth returned null - continuing in web mode');
+        }
+        
+      } catch (authError: any) {
+        // 4️⃣ If authentication fails - show optional error message but don't block
+        console.warn('⚠️ Telegram authentication failed:', authError);
+        setError(authError.message || 'Telegram authentication failed');
+        
+        // Continue normally in web mode (do NOT block the user)
+        console.log('📝 Continuing in normal web mode after auth failure');
+        
+      } finally {
+        setIsAuthenticating(false);
+      }
+  }, [navigate]);
+
+  useEffect(() => {
+    // Small delay to ensure DOM is ready
+    const timer = setTimeout(() => {
+      handleTelegramAuth();
+    }, 100);
+
+    return () => {
+      clearTimeout(timer);
+      hasAttempted.current = false;
+    };
+  }, [handleTelegramAuth]);
+
+  return {
+    isAuthenticating,
+    isAuthenticated,
+    error,
+    authData
+  };
+};
+
+export default useTelegramAuth;

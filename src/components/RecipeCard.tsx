@@ -242,7 +242,18 @@ const RecipeCard = ({ recipe }: RecipeCardProps) => {
         <img
           src={image}
           alt={title}
+          loading="lazy"
+          decoding="async"
           className="w-full h-full object-cover transition-transform duration-500 hover:scale-105"
+          style={{ aspectRatio: '16/9' }}
+          onError={(e) => {
+            console.error(`❌ Image failed to load: ${image}`, e);
+            // Fallback image
+            (e.target as HTMLImageElement).src = '/placeholder-recipe.jpg';
+          }}
+          onLoad={() => {
+            console.log(`✅ Image loaded: ${image}`);
+          }}
         />
       </div>
 

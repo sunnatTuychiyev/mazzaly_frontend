@@ -35,7 +35,7 @@ export default function SimpleBannerCarousel() {
     <section className="relative w-full md:w-[95%] mx-auto h-[220px] sm:h-[300px] md:h-[500px] rounded-xl overflow-hidden mb-8">
       <div
         className={`flex w-full h-full ${
-          isTransitioning ? "transition-transform duration-[1000ms] ease-in-out" : ""
+          isTransitioning ? "transition-transform duration-1000 ease-in-out" : ""
         }`}
         style={{
           transform: `translateX(-${idx * 100}%)`,

@@ -795,7 +795,7 @@ import {
 import { Loader2 } from "lucide-react";
 import Cookies from "js-cookie";
 import { useToast } from "@/hooks/use-toast";
-import { isTelegramMiniApp, loginWithTelegram, getAccessToken } from "@/utils/auth";
+import { isTelegramMiniApp, hasTelegramInitData, getAccessToken } from "@/utils/auth";
 
 const API_BASE_URL = "https://api.mazzaly.uz/api";
 
@@ -880,51 +880,24 @@ const AuthPage = () => {
     Cookies.set("language", language, { expires: 365 });
   }, [language]);
 
-  // Telegram Mini App: Redirect to home (no login page needed)
+  // Telegram Mini App: Only redirect if we have init data and are authenticated
   useEffect(() => {
-    if (isTelegramMiniApp()) {
-      console.log("📱 Running in Telegram Mini App - Redirecting to home");
-      navigate("/", { replace: true });
+    if (isTelegramMiniApp() && hasTelegramInitData()) {
+      // If we're in Telegram with init data, check if already authenticated
+      const token = getAccessToken();
+      if (token) {
+        console.log("📱 Telegram Mini App user already authenticated - redirecting to home");
+        navigate("/", { replace: true });
+      }
+      // If no token yet, let the useTelegramAuth hook handle authentication
     }
   }, [navigate]);
 
-  // Telegram Mini App: Auto-authenticate and redirect
-  useEffect(() => {
-    const handleTelegramAuth = async () => {
-      if (!isTelegramMiniApp()) return;
-
-      // If already authenticated, redirect
-      const token = getAccessToken();
-      if (token) {
-        navigate("/", { replace: true });
-        return;
-      }
-
-      // Try to authenticate with Telegram
-      try {
-        setIsLoading(true);
-        const result = await loginWithTelegram();
-        if (result) {
-          toast({
-            title: t.loginSuccessTitle,
-            description: t.loginSuccessDescription,
-          });
-          navigate("/", { replace: true });
-        }
-      } catch (error: any) {
-        console.error("Telegram auth error:", error);
-        toast({
-          variant: "destructive",
-          title: t.loginError,
-          description: error.message || "Telegram authentication failed",
-        });
-      } finally {
-        setIsLoading(false);
-      }
-    };
-
-    handleTelegramAuth();
-  }, [navigate, toast, t]);
+  // Note: Telegram authentication is now handled by the global useTelegramAuth hook in App.tsx
+  // This page will only be reached if:
+  // 1. Not in Telegram Mini App (normal web mode)
+  // 2. In Telegram Mini App but no init data (fallback to web mode)
+  // 3. In Telegram Mini App but authentication failed (fallback to web mode)
 
   const saveUserToCookie = (
     user: any,
@@ -1100,26 +1073,19 @@ const AuthPage = () => {
     }
   };
 
-  // If Telegram Mini App, show loading while authenticating
-  if (isTelegramMiniApp()) {
-    return (
-      <div className="min-h-screen bg-white flex items-center justify-center p-4">
-        <Card className="w-full max-w-md">
-          <CardContent className="pt-6">
-            <div className="flex flex-col items-center justify-center space-y-4">
-              <Loader2 className="h-8 w-8 animate-spin text-primary" />
-              <p className="text-muted-foreground text-center">
-                {isLoading ? "Telegram orqali autentifikatsiya qilinmoqda..." : "Yuklanmoqda..."}
-              </p>
-            </div>
-          </CardContent>
-        </Card>
-      </div>
-    );
-  }
+  // Only show loading if we're actually performing login/signup operations
+  // Telegram auth is handled globally, so this page works normally
 
   return (
     <div className="min-h-screen bg-white flex items-center justify-center p-4">
+      {/* Show subtle indicator if in Telegram but using web mode */}
+      {isTelegramMiniApp() && (
+        <div className="fixed top-4 left-4 right-4 z-50">
+          <div className="bg-blue-100 border border-blue-300 text-blue-800 text-sm px-3 py-2 rounded-md text-center">
+            📱 Telegram Mini App - Web Mode
+          </div>
+        </div>
+      )}
       <Card className="w-full max-w-md">
         <CardHeader>
           <CardTitle className="text-2xl text-center">
