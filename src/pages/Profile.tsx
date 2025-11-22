@@ -978,74 +978,81 @@ const Profile = () => {
 
       {/* Content Section */}
       <div className="container mx-auto px-4 py-6 space-y-6">
-        {/* Email Linking for Telegram users */}
-        {isTelegramMiniApp() && (
+        {/* Connect Telegram Button - Show if telegram_id is null and email is normal */}
+        {telegramId === null && !email.endsWith("@telegram.local") && (
+          <div className="max-w-2xl mx-auto">
+            <Card className="shadow-lg border-0 bg-gradient-to-r from-blue-50 to-indigo-50">
+              <CardContent className="p-6">
+                <div className="text-center space-y-4">
+                  <div className="flex items-center justify-center gap-3 mb-4">
+                    <div className="w-12 h-12 bg-blue-500 rounded-full flex items-center justify-center">
+                      <svg className="w-6 h-6 text-white" viewBox="0 0 24 24" fill="currentColor">
+                        <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z"/>
+                      </svg>
+                    </div>
+                    <div>
+                      <h3 className="font-semibold text-gray-800">{t("profile.connectTelegram")}</h3>
+                      <p className="text-sm text-gray-600">Telegram hisobingizni ulang</p>
+                    </div>
+                  </div>
+
+                  {!telegramLinkUrl ? (
+                    <Button
+                      onClick={handleGetTelegramLink}
+                      className="w-full bg-gradient-to-r from-blue-500 to-purple-600 hover:from-blue-600 hover:to-purple-700 text-white rounded-xl py-3"
+                    >
+                      🔗 {t("profile.connectTelegram")}
+                    </Button>
+                  ) : (
+                    <div className="space-y-3">
+                      <Button
+                        onClick={() => window.open(telegramLinkUrl, "_blank")}
+                        className="w-full bg-gradient-to-r from-green-500 to-teal-600 hover:from-green-600 hover:to-teal-700 text-white rounded-xl py-3"
+                      >
+                        {t("profile.openInTelegram")}
+                      </Button>
+                      <p className="text-xs text-gray-500">
+                        ⏰ {t("profile.linkTimeLimit")}
+                      </p>
+                      <Button
+                        onClick={handleGetTelegramLink}
+                        variant="outline"
+                        size="sm"
+                        className="w-full text-xs border-gray-300"
+                      >
+                        🔄 {t("profile.newTelegramLink")}
+                      </Button>
+                    </div>
+                  )}
+                </div>
+              </CardContent>
+            </Card>
+          </div>
+        )}
+
+        {/* Connect Email Button - Show if email ends with @telegram.local */}
+        {email.endsWith("@telegram.local") && (
           <div className="max-w-2xl mx-auto">
             <EmailLinking currentEmail={email} />
           </div>
         )}
 
-        {/* Telegram Connection Card */}
-        {!isTelegramMiniApp() && (
+        {/* Connected Telegram Status - Show if telegram_id is not null */}
+        {telegramId !== null && (
           <div className="max-w-2xl mx-auto">
-            <Card className="shadow-lg border-0 bg-gradient-to-r from-blue-50 to-indigo-50">
+            <Card className="shadow-lg border-0 bg-gradient-to-r from-green-50 to-emerald-50">
               <CardContent className="p-6">
-                {telegramId ? (
-                  <div className="flex items-center gap-4 p-4 bg-green-50 rounded-xl border border-green-200">
-                    <div className="w-12 h-12 bg-green-500 rounded-full flex items-center justify-center">
-                      <svg className="w-6 h-6 text-white" viewBox="0 0 24 24" fill="currentColor">
-                        <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/>
-                      </svg>
-                    </div>
-                    <div className="flex-1">
-                      <h3 className="font-semibold text-green-800">{t("profile.connectedTelegram")}</h3>
-                      <p className="text-sm text-green-600">Telegram hisobingiz bog'langan</p>
-                    </div>
+                <div className="flex items-center gap-4 p-4 bg-green-50 rounded-xl border border-green-200">
+                  <div className="w-12 h-12 bg-green-500 rounded-full flex items-center justify-center">
+                    <svg className="w-6 h-6 text-white" viewBox="0 0 24 24" fill="currentColor">
+                      <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/>
+                    </svg>
                   </div>
-                ) : (
-                  <div className="text-center space-y-4">
-                    <div className="flex items-center justify-center gap-3 mb-4">
-                      <div className="w-12 h-12 bg-blue-500 rounded-full flex items-center justify-center">
-                        <svg className="w-6 h-6 text-white" viewBox="0 0 24 24" fill="currentColor">
-                          <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z"/>
-                        </svg>
-                      </div>
-                      <div>
-                        <h3 className="font-semibold text-gray-800">{t("profile.notConnectedTelegram")}</h3>
-                        <p className="text-sm text-gray-600">Telegram hisobingiz bog'lanmagan</p>
-                      </div>
-                    </div>
-
-                    {!telegramLinkUrl ? (
-                      <Button
-                        onClick={handleGetTelegramLink}
-                        className="w-full bg-gradient-to-r from-blue-500 to-purple-600 hover:from-blue-600 hover:to-purple-700 text-white rounded-xl py-3"
-                      >
-                        🔗 {t("profile.connectTelegram")}
-                      </Button>
-                    ) : (
-                      <div className="space-y-3">
-                        <Button
-                          onClick={() => window.open(telegramLinkUrl, "_blank")}
-                          className="w-full bg-gradient-to-r from-green-500 to-teal-600 hover:from-green-600 hover:to-teal-700 text-white rounded-xl py-3"
-                        >
-                          {t("profile.openInTelegram")}
-                        </Button>
-                        <p className="text-xs text-gray-500">
-                          ⏰ {t("profile.linkTimeLimit")}
-                        </p>
-                        <Button
-                          onClick={handleGetTelegramLink}
-                          variant="outline"
-                          size="sm"
-                          className="w-full text-xs border-gray-300"
-                        >
-                          🔄 {t("profile.newTelegramLink")}
-                        </Button>
-                      </div>
-                    )}
+                  <div className="flex-1">
+                    <h3 className="font-semibold text-green-800">{t("profile.connectedTelegram")}</h3>
+                    <p className="text-sm text-green-600">Telegram hisobingiz bog'langan</p>
                   </div>
-                )}
+                </div>
               </CardContent>
             </Card>
           </div>
