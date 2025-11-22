@@ -1138,14 +1138,6 @@ const AuthPage = () => {
 
   return (
     <div className="min-h-screen bg-white flex items-center justify-center p-4">
-      {/* Show subtle indicator if in Telegram but using web mode */}
-      {isTelegramMiniApp() && (
-        <div className="fixed top-4 left-4 right-4 z-50">
-          <div className="bg-blue-100 border border-blue-300 text-blue-800 text-sm px-3 py-2 rounded-md text-center">
-            📱 Telegram Mini App - Web Mode
-          </div>
-        </div>
-      )}
       <Card className="w-full max-w-md">
         <CardHeader>
           <CardTitle className="text-2xl text-center">
