@@ -529,6 +529,7 @@ import PublicOnlyRoute from "@/components/PublicOnlyRoute";
 // Modal and other
 import LanguageModal from "@/components/LanguageSelector";
 import AIChatFloatingButton from "@/components/AIChatFloatingButton";
+import TelegramDebugBanner from "@/components/TelegramDebugBanner";
 import PlanDetail from "./pages/planDetail";
 
 // Telegram utilities
@@ -614,6 +615,7 @@ const App = () => {
         <TranslationProvider>
           <TooltipProvider>
             <BrowserRouter>
+              <TelegramDebugBanner />
               <TelegramAuthHandler />
               <Suspense fallback={<LoadingFallback />}>
                 <Routes>
