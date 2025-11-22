@@ -70,9 +70,8 @@ export const useTelegramAuth = (): UseTelegramAuthReturn => {
           setAuthData(result);
           setIsAuthenticated(true);
           
-          // Automatically redirect to home/profile
-          console.log('🏠 Redirecting to home page...');
-          navigate('/', { replace: true });
+          // Don't navigate here - let the protected routes handle navigation
+          console.log('✅ Authentication complete - access token available');
           
         } else {
           // 3️⃣ If authentication fails - continue normally in web mode

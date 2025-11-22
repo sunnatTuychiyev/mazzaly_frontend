@@ -41,7 +41,8 @@
 import { Navigate, useLocation } from "react-router-dom";
 import { ReactNode, useEffect, useState } from "react";
 import Cookies from "js-cookie";
-import { getAccessToken, authFetch, getSubscriptionPlan } from "@/utils/auth";
+import { getAccessToken, authFetch, getSubscriptionPlan, isTelegramMiniApp } from "@/utils/auth";
+import { useTelegramAuth } from "@/hooks/useTelegramAuth";
 
 type Props = {
   children: ReactNode;
@@ -58,6 +59,9 @@ type Props = {
 const ProtectedRoute = ({ children, requireSubscription, probeUrl }: Props) => {
   const location = useLocation();
   const token = getAccessToken();
+  
+  // Use Telegram auth hook to check authentication status
+  const { isAuthenticating, isAuthenticated } = useTelegramAuth();
 
   const [checking, setChecking] = useState<boolean>(!!(requireSubscription && probeUrl));
   const [allowedByProbe, setAllowedByProbe] = useState<boolean | null>(null);
@@ -87,7 +91,22 @@ const ProtectedRoute = ({ children, requireSubscription, probeUrl }: Props) => {
     };
   }, [token, location.pathname, requireSubscription, probeUrl]);
 
+  // If in Telegram Mini App and still authenticating, show loading
+  if (isTelegramMiniApp() && isAuthenticating) {
+    console.log('⏳ ProtectedRoute: Telegram authentication in progress...');
+    return (
+      <div className="min-h-screen flex items-center justify-center">
+        <div className="text-center">
+          <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary mx-auto mb-4"></div>
+          <p className="text-muted-foreground">Telegram'dan kirish...</p>
+        </div>
+      </div>
+    );
+  }
+
+  // Check if we have a token
   if (!token) {
+    console.log('🚫 ProtectedRoute: No token found, redirecting to login');
     return (
       <Navigate
         to="/login"
@@ -96,6 +115,8 @@ const ProtectedRoute = ({ children, requireSubscription, probeUrl }: Props) => {
       />
     );
   }
+
+  console.log('✅ ProtectedRoute: Token found, allowing access');
 
   if (!requireSubscription || requireSubscription.length === 0) {
     return <>{children}</>;

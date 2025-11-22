@@ -878,6 +878,14 @@ const AuthPage = () => {
   // Use Telegram auth hook for status monitoring
   const { isAuthenticating, isAuthenticated } = useTelegramAuth();
 
+  // Auto redirect if authenticated via Telegram
+  useEffect(() => {
+    if (isAuthenticated || getAccessToken()) {
+      console.log('✅ AuthPage: User is authenticated, redirecting to home');
+      navigate('/', { replace: true });
+    }
+  }, [isAuthenticated, navigate]);
+
   const t = translations[language];
 
   useEffect(() => {

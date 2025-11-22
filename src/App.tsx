@@ -532,9 +532,9 @@ import AIChatFloatingButton from "@/components/AIChatFloatingButton";
 import PlanDetail from "./pages/planDetail";
 
 // Telegram utilities
-import { isTelegramMiniApp } from "@/utils/auth";
 import { initTelegramMiniApp } from "@/utils/telegram";
-import useTelegramAuth from "@/hooks/useTelegramAuth";
+import { useTelegramAuth } from "@/hooks/useTelegramAuth";
+import { getAccessToken, isTelegramMiniApp } from "@/utils/auth";
 
 const queryClient = new QueryClient();
 
@@ -576,7 +576,16 @@ const ErrorBoundary = ({ children }: { children: React.ReactNode }) => {
 
 const TelegramAuthHandler = () => {
   // Use the clean Telegram auth hook
-  const { error } = useTelegramAuth();
+  const { isAuthenticating, isAuthenticated, error } = useTelegramAuth();
+  
+  useEffect(() => {
+    console.log('🔄 TelegramAuthHandler status update:', {
+      isAuthenticating,
+      isAuthenticated,
+      hasToken: !!getAccessToken(),
+      error: error ? error.substring(0, 50) : null
+    });
+  }, [isAuthenticating, isAuthenticated, error]);
 
   // Optional: Show a small error toast if authentication fails
   useEffect(() => {
