@@ -13,9 +13,10 @@ import { motion } from "framer-motion";
 import MobileBottomNavbar from "@/components/MobileBottomNavbar";
 import { useScrollWithVisibleCount } from "@/hooks/useScrollWithVisibleCount";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, } from "@/components/ui/dialog";
-import { categories } from "@/data/categories";
 import { getUserSubscriptionPlan } from "@/data/recipes";
 import SimpleBannerCarousel from "./SimpleBannerCarousel";
+import { useCategories } from "@/hooks/useCategories";
+import type { Language } from "@/contexts/TranslationContext";
 // import { translations } from "@/pages/SearchByIngredientsPage"
 
 const STORAGE_KEY = "shuffled_recipes_ids";
@@ -37,7 +38,11 @@ const Index = () => {
   const { initialVisibleCount = ITEMS_PER_LOAD } = useScrollWithVisibleCount();
   const [isMobile, setIsMobile] = useState(window.innerWidth < 768);
 
-  const localizedCategories = categories[language] || categories.uz;
+  const {
+    categories: availableCategories,
+    isLoading: isCategoriesLoading,
+    error: categoriesError,
+  } = useCategories(language as Language);
 
   const userSubscriptionPlan = getUserSubscriptionPlan();
 
@@ -174,6 +179,9 @@ const Index = () => {
           <CategoryFilter
             selectedCategory={selectedCategory}
             onSelectCategory={setSelectedCategory}
+            categories={availableCategories}
+            isLoading={isCategoriesLoading}
+            error={categoriesError}
           />
         </div>
 
@@ -256,7 +264,7 @@ const Index = () => {
             </Button>
 
             <div className="grid grid-cols-2 gap-2">
-              {localizedCategories.map((category, idx) => (
+              {availableCategories.map((category, idx) => (
                 <Button
                   key={`${category}-${idx}`}
                   onClick={() => {

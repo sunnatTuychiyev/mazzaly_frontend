@@ -1,4 +1,3 @@
-import { categories } from "@/data/categories";
 import { Button } from "@/components/ui/button";
 import { ScrollArea, ScrollBar } from "@/components/ui/scroll-area";
 import { useTranslation } from "@/contexts/TranslationContext";
@@ -6,15 +5,21 @@ import { useTranslation } from "@/contexts/TranslationContext";
 interface CategoryFilterProps {
   selectedCategory: string | null;
   onSelectCategory: (category: string | null) => void;
+  categories: string[];
+  isLoading?: boolean;
+  error?: string | null;
 }
 
 const CategoryFilter = ({
   selectedCategory,
   onSelectCategory,
+  categories,
+  isLoading = false,
+  error = null,
 }: CategoryFilterProps) => {
   const { t, language } = useTranslation();
 
-  const localizedCategories = categories[language] || categories.en;
+  const hasCategories = categories.length > 0;
 
   return (
     <div className="mb-6">
@@ -22,6 +27,21 @@ const CategoryFilter = ({
         {t("home.categories")}
       </h2>
 
+      {isLoading ? (
+        <p className="text-muted-foreground text-sm">
+          {t("recipe.loading")}
+        </p>
+      ) : error ? (
+        <p className="text-destructive text-sm">
+          {t("common.error") ?? "Error"}: {error}
+        </p>
+      ) : !hasCategories ? (
+        <p className="text-muted-foreground text-sm">
+          {t("home.noCategories") ?? "No categories available"}
+        </p>
+      ) : null}
+
+      {hasCategories && !isLoading && !error && (
       <ScrollArea>
         <div className="flex space-x-3 w-max pb-2">
           <Button
@@ -34,11 +54,11 @@ const CategoryFilter = ({
                 : "border-2 border-recipe-primary/50 hover:bg-recipe-primary/10"
             }`}
           >
-            {t("home.all")}            
+            {t("home.all")}
           </Button>
           
 
-          {localizedCategories.map((category, idx) => (
+          {categories.map((category, idx) => (
             <Button
               key={`${category}-${idx}`}
               onClick={() => onSelectCategory(category)}
@@ -56,6 +76,7 @@ const CategoryFilter = ({
         </div>
         <ScrollBar orientation="horizontal" />
       </ScrollArea>
+      )}
     </div>
   );
 };
