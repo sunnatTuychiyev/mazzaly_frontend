@@ -978,8 +978,14 @@ const Profile = () => {
 
       {/* Content Section */}
       <div className="container mx-auto px-4 py-6 space-y-6">
-        {/* Connect Telegram Button - Show if telegram_id is null and email is normal */}
-        {telegramId === null && !email.endsWith("@telegram.local") && (
+        {/* Compute linking states */}
+        {(() => {
+          const placeholderEmail = email?.endsWith("@telegram.local");
+          const hasTelegram = telegramId !== null;
+
+          // 1️⃣ Show "Connect Telegram" when telegram_id is null and email is not placeholder
+          if (!hasTelegram && !placeholderEmail) {
+            return (
           <div className="max-w-2xl mx-auto">
             <Card className="shadow-lg border-0 bg-gradient-to-r from-blue-50 to-indigo-50">
               <CardContent className="p-6">
@@ -1028,35 +1034,21 @@ const Profile = () => {
               </CardContent>
             </Card>
           </div>
-        )}
+            );
+          }
 
-        {/* Connect Email Button - Show if email ends with @telegram.local */}
-        {email.endsWith("@telegram.local") && (
+          // 2️⃣ Show "Connect Email" when email is Telegram placeholder (web or mini-app)
+          if (placeholderEmail) {
+            return (
           <div className="max-w-2xl mx-auto">
             <EmailLinking currentEmail={email} />
           </div>
-        )}
+            );
+          }
 
-        {/* Connected Telegram Status - Show if telegram_id is not null */}
-        {telegramId !== null && (
-          <div className="max-w-2xl mx-auto">
-            <Card className="shadow-lg border-0 bg-gradient-to-r from-green-50 to-emerald-50">
-              <CardContent className="p-6">
-                <div className="flex items-center gap-4 p-4 bg-green-50 rounded-xl border border-green-200">
-                  <div className="w-12 h-12 bg-green-500 rounded-full flex items-center justify-center">
-                    <svg className="w-6 h-6 text-white" viewBox="0 0 24 24" fill="currentColor">
-                      <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/>
-                    </svg>
-                  </div>
-                  <div className="flex-1">
-                    <h3 className="font-semibold text-green-800">{t("profile.connectedTelegram")}</h3>
-                    <p className="text-sm text-green-600">Telegram hisobingiz bog'langan</p>
-                  </div>
-                </div>
-              </CardContent>
-            </Card>
-          </div>
-        )}
+          // 3️⃣ Fully linked state: show nothing
+          return null;
+        })()}
 
         {/* Action Buttons */}
         <div className="max-w-2xl mx-auto flex gap-4">
