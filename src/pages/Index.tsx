@@ -174,8 +174,8 @@ const Index = () => {
 
         <SimpleBannerCarousel />
 
-        {/* Category filter - desktop */}
-        <div className="md:block hidden">
+        {/* Category filter */}
+        <div className="mb-6">
           <CategoryFilter
             selectedCategory={selectedCategory}
             onSelectCategory={setSelectedCategory}
