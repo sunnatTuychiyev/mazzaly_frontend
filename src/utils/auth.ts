@@ -1554,19 +1554,36 @@ export const getSubscriptionPlan = (): "standard" | "healthy" | "premium" => {
 
 /** ====== Telegram Mini App Detection ====== */
 export const isTelegramMiniApp = (): boolean => {
-  return typeof window !== "undefined" && 
-         typeof (window as any).Telegram !== "undefined" && 
-         typeof (window as any).Telegram.WebApp !== "undefined";
+  const isInTelegram = typeof window !== "undefined" && 
+                       typeof (window as any).Telegram !== "undefined" && 
+                       typeof (window as any).Telegram.WebApp !== "undefined";
+  
+  console.log('🔍 isTelegramMiniApp:', isInTelegram ? 'YES' : 'NO', {
+    hasWindow: typeof window !== "undefined",
+    hasTelegram: typeof (window as any)?.Telegram !== "undefined",
+    hasWebApp: typeof (window as any)?.Telegram?.WebApp !== "undefined"
+  });
+  
+  return isInTelegram;
 };
 
 /** ====== Check if Telegram Init Data is Available ====== */
 export const hasTelegramInitData = (): boolean => {
-  if (!isTelegramMiniApp()) return false;
+  if (!isTelegramMiniApp()) {
+    console.log('🔍 hasTelegramInitData: Not in Telegram Mini App');
+    return false;
+  }
   
   const tg = getTelegramWebApp();
-  if (!tg) return false;
+  if (!tg) {
+    console.log('🔍 hasTelegramInitData: Telegram WebApp not available');
+    return false;
+  }
   
-  return !!(tg.initData && tg.initData.length > 0);
+  const hasData = !!(tg.initData && tg.initData.length > 0);
+  console.log('🔍 hasTelegramInitData:', hasData ? `YES (length: ${tg.initData.length})` : 'NO or EMPTY');
+  
+  return hasData;
 };
 
 /** ====== Telegram WebApp Interface ====== */
@@ -1615,8 +1632,19 @@ export interface TelegramWebApp {
 }
 
 export const getTelegramWebApp = (): TelegramWebApp | null => {
-  if (!isTelegramMiniApp()) return null;
-  return (window as any).Telegram.WebApp as TelegramWebApp;
+  if (!isTelegramMiniApp()) {
+    console.log('🔍 getTelegramWebApp: Not in Telegram Mini App');
+    return null;
+  }
+  
+  const webApp = (window as any).Telegram.WebApp as TelegramWebApp;
+  console.log('🔍 getTelegramWebApp: WebApp object found', {
+    hasInitData: !!webApp?.initData,
+    initDataLength: webApp?.initData?.length || 0,
+    hasUser: !!webApp?.initDataUnsafe?.user
+  });
+  
+  return webApp;
 };
 
 /** ====== Telegram Authentication ====== */

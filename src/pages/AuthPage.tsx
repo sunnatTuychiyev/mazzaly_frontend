@@ -796,6 +796,7 @@ import { Loader2 } from "lucide-react";
 import Cookies from "js-cookie";
 import { useToast } from "@/hooks/use-toast";
 import { isTelegramMiniApp, hasTelegramInitData, getAccessToken } from "@/utils/auth";
+import { useTelegramAuth } from "@/hooks/useTelegramAuth";
 
 const API_BASE_URL = "https://api.mazzaly.uz/api";
 
@@ -874,23 +875,55 @@ const AuthPage = () => {
   const navigate = useNavigate();
   const { toast } = useToast();
 
+  // Use Telegram auth hook for status monitoring
+  const { isAuthenticating, isAuthenticated } = useTelegramAuth();
+
   const t = translations[language];
 
   useEffect(() => {
     Cookies.set("language", language, { expires: 365 });
   }, [language]);
 
-  // Telegram Mini App: Only redirect if we have init data and are authenticated
+  // Telegram Mini App: Handle authentication redirect
   useEffect(() => {
-    if (isTelegramMiniApp() && hasTelegramInitData()) {
+    const checkTelegramAuth = () => {
+      if (!isTelegramMiniApp()) {
+        console.log("🌐 Not in Telegram Mini App - showing login form");
+        return;
+      }
+
+      console.log("📱 In Telegram Mini App - checking authentication...");
+
       // If we're in Telegram with init data, check if already authenticated
       const token = getAccessToken();
       if (token) {
-        console.log("📱 Telegram Mini App user already authenticated - redirecting to home");
+        console.log("✅ Telegram Mini App user already authenticated - redirecting to home");
         navigate("/", { replace: true });
+        return;
       }
-      // If no token yet, let the useTelegramAuth hook handle authentication
-    }
+
+      // If we have init data, wait for useTelegramAuth hook to handle auth
+      if (hasTelegramInitData()) {
+        console.log("🔑 Init data found - waiting for automatic authentication...");
+        // Set a timeout to redirect if auth doesn't work after 5 seconds
+        const timeoutId = setTimeout(() => {
+          const tokenAfterDelay = getAccessToken();
+          if (tokenAfterDelay) {
+            console.log("⏱️ Authentication completed during delay - redirecting");
+            navigate("/", { replace: true });
+          } else {
+            console.log("⏱️ No authentication after delay - showing login as fallback");
+          }
+        }, 5000);
+
+        // Cleanup timeout if component unmounts
+        return () => clearTimeout(timeoutId);
+      } else {
+        console.log("❌ No init data - showing login form as fallback");
+      }
+    };
+
+    checkTelegramAuth();
   }, [navigate]);
 
   // Note: Telegram authentication is now handled by the global useTelegramAuth hook in App.tsx
@@ -1072,6 +1105,25 @@ const AuthPage = () => {
       setIsLoading(false);
     }
   };
+
+  // Show loading state if Telegram is authenticating
+  if (isTelegramMiniApp() && isAuthenticating) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-gray-50">
+        <Card className="w-full max-w-md">
+          <CardContent className="flex flex-col items-center justify-center py-8">
+            <Loader2 className="h-8 w-8 animate-spin mb-4" />
+            <h2 className="text-lg font-medium text-center mb-2">
+              Telegram'dan kirish...
+            </h2>
+            <p className="text-sm text-muted-foreground text-center">
+              Avtomatik tizimga kirishingizni kutmoqdamiz
+            </p>
+          </CardContent>
+        </Card>
+      </div>
+    );
+  }
 
   // Only show loading if we're actually performing login/signup operations
   // Telegram auth is handled globally, so this page works normally

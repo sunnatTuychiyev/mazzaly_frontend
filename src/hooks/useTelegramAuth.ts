@@ -36,19 +36,26 @@ export const useTelegramAuth = (): UseTelegramAuthReturn => {
         return;
       }
 
+      console.log('📱 Running in Telegram Mini App!');
+
       // Check if already authenticated
       const existingToken = getAccessToken();
       if (existingToken) {
-        console.log('✅ Already authenticated - skipping auth');
+        console.log('✅ Already authenticated - skipping auth', { token: existingToken.substring(0, 20) + '...' });
         setIsAuthenticated(true);
         return;
       }
 
+      console.log('🔑 No existing token found, checking init data...');
+
       // Check if init data exists and is not empty
       if (!hasTelegramInitData()) {
         console.log('📝 No Telegram init data - website works in normal mode');
+        console.log('   This might happen if: 1) Running in web browser, 2) Telegram SDK not loaded, 3) No user data available');
         return;
       }
+
+      console.log('✨ Telegram init data found! Proceeding with authentication...');
 
       // 2️⃣ Automatic Telegram Authentication
       console.log('🔐 Telegram init data found - starting automatic authentication...');
