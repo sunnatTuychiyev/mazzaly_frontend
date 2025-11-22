@@ -603,10 +603,17 @@ const TelegramAuthHandler = () => {
 const App = () => {
   // Initialize Telegram Mini App on mount (including calling ready())
   useEffect(() => {
-    if (isTelegramMiniApp()) {
-      console.log('🚀 Initializing Telegram Mini App on app startup');
-      initTelegramMiniApp();
-    }
+    // Wait a bit for Telegram WebApp SDK to load
+    const timer = setTimeout(() => {
+      if (isTelegramMiniApp()) {
+        console.log('🚀 Initializing Telegram Mini App on app startup');
+        initTelegramMiniApp();
+      } else {
+        console.log('🌐 Not in Telegram Mini App or SDK not loaded yet');
+      }
+    }, 1000); // Wait 1 second for SDK to load
+
+    return () => clearTimeout(timer);
   }, []);
 
   return (

@@ -1554,14 +1554,25 @@ export const getSubscriptionPlan = (): "standard" | "healthy" | "premium" => {
 
 /** ====== Telegram Mini App Detection ====== */
 export const isTelegramMiniApp = (): boolean => {
-  const isInTelegram = typeof window !== "undefined" && 
+  // Primary detection: Check for Telegram WebApp object
+  const hasWebAppSDK = typeof window !== "undefined" && 
                        typeof (window as any).Telegram !== "undefined" && 
                        typeof (window as any).Telegram.WebApp !== "undefined";
+  
+  // Fallback detection: Check UserAgent for Telegram
+  const isTelegramUserAgent = typeof navigator !== "undefined" && 
+                              navigator.userAgent.includes('Telegram');
+  
+  // Final decision: prefer WebApp SDK, fallback to UserAgent
+  const isInTelegram = hasWebAppSDK || isTelegramUserAgent;
   
   console.log('🔍 isTelegramMiniApp:', isInTelegram ? 'YES' : 'NO', {
     hasWindow: typeof window !== "undefined",
     hasTelegram: typeof (window as any)?.Telegram !== "undefined",
-    hasWebApp: typeof (window as any)?.Telegram?.WebApp !== "undefined"
+    hasWebApp: typeof (window as any)?.Telegram?.WebApp !== "undefined",
+    userAgent: navigator?.userAgent || 'undefined',
+    isTelegramUA: isTelegramUserAgent,
+    finalResult: isInTelegram
   });
   
   return isInTelegram;
