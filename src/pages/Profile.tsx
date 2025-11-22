@@ -625,7 +625,7 @@
 ////////////////////////////////////////////////////////////////////////////////////////////////
 
 import { useEffect, useState } from "react";
-import { Check, Star, Globe } from "lucide-react";
+import { Check, Star, Globe, User } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useNavigate, useLocation } from "react-router-dom";
 import Cookies from "js-cookie";
@@ -912,99 +912,107 @@ const Profile = () => {
   ];
 
   return (
-    <div className="min-h-screen bg-background">
-      {subscriptionError && (
-        <div className="container px-4 pt-4">
-          <div className="bg-red-100 text-red-800 p-4 rounded">
-            {t("profile.invalidSubscription")}
+    <div className="min-h-screen bg-gradient-to-br from-blue-50 via-white to-purple-50">
+      {/* Header Section */}
+      <div className="relative overflow-hidden bg-gradient-to-r from-blue-600 via-purple-600 to-pink-600">
+        <div className="absolute inset-0 bg-black/20"></div>
+        <div className="relative container mx-auto px-4 py-8">
+          {subscriptionError && (
+            <div className="mb-6 bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded-lg">
+              {t("profile.invalidSubscription")}
+            </div>
+          )}
+
+          {/* Profile Header */}
+          <div className="text-center text-white">
+            <div className="w-24 h-24 bg-white/20 backdrop-blur-sm rounded-full mx-auto mb-4 flex items-center justify-center">
+              <User className="w-12 h-12" />
+            </div>
+            <h1 className="text-2xl font-bold mb-2">
+              {name ? `${t("profile.hello")} ${name}!` : "Loading..."}
+            </h1>
+            <p className="text-white/80 text-sm">{email}</p>
+          </div>
+
+          {/* Language Selector */}
+          <div className="flex justify-center mt-6">
+            <Select defaultValue={language} onValueChange={handleChangeLanguage}>
+              <SelectTrigger className="w-40 bg-white/10 backdrop-blur-sm border-white/20 text-white">
+                <Globe className="w-5 h-5 mr-2" />
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="ru">🇷🇺 Русский</SelectItem>
+                <SelectItem value="uz">🇺🇿 Uzbek</SelectItem>
+              </SelectContent>
+            </Select>
           </div>
         </div>
-      )}
-      <div className="border-b border-border">
-        <div className="container px-4 py-4 pb-0 flex justify-between items-center">
-          <div className="profile-gmail text-lg font-semibold">
-            {name ? `${t("profile.hello")} ${name}!` : "Loading..."}
-          </div>
-          <Select defaultValue={language} onValueChange={handleChangeLanguage}>
-            <SelectTrigger className="w-40">
-              <Globe className="w-5 h-5 mr-2" />
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="ru">🇷🇺 Русский</SelectItem>
-              <SelectItem value="uz">🇺🇿 Uzbek</SelectItem>
-            </SelectContent>
-          </Select>
-        </div>
-        <div className="container px-4 pb-1">
-          <p className="text-sm text-muted-foreground">{t("profile.email")}: {email}</p>
-        </div>
-        
+      </div>
+
+      {/* Content Section */}
+      <div className="container mx-auto px-4 py-6 space-y-6">
         {/* Email Linking for Telegram users */}
         {isTelegramMiniApp() && (
-          <div className="container px-4 py-4">
+          <div className="max-w-2xl mx-auto">
             <EmailLinking currentEmail={email} />
           </div>
         )}
 
-        {/* Telegram Linking for web users */}
+        {/* Telegram Connection Card */}
         {!isTelegramMiniApp() && (
-          <div className="container px-4 py-4 max-w-xl mx-auto">
-            <Card className="shadow-sm border border-green-500 rounded-2xl">
-              <CardContent className="pt-6">
+          <div className="max-w-2xl mx-auto">
+            <Card className="shadow-lg border-0 bg-gradient-to-r from-blue-50 to-indigo-50">
+              <CardContent className="p-6">
                 {telegramId ? (
-                  // ✅ Telegram allaqachon ulangan
-                  <div className="flex items-center gap-3 py-2">
-                    <div className="w-10 h-10 rounded-full bg-green-100 flex items-center justify-center">
-                      <svg className="w-6 h-6 m-auto text-green-600" viewBox="0 0 24 24" fill="currentColor">
+                  <div className="flex items-center gap-4 p-4 bg-green-50 rounded-xl border border-green-200">
+                    <div className="w-12 h-12 bg-green-500 rounded-full flex items-center justify-center">
+                      <svg className="w-6 h-6 text-white" viewBox="0 0 24 24" fill="currentColor">
                         <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/>
                       </svg>
                     </div>
                     <div className="flex-1">
-                      <p className="text-lg font-medium text-green-600">{t("profile.connectedTelegram")}</p>
-                      {/* <p className="text-xs text-muted-foreground">Telegram ID: {telegramId}</p> */}
+                      <h3 className="font-semibold text-green-800">{t("profile.connectedTelegram")}</h3>
+                      <p className="text-sm text-green-600">Telegram hisobingiz bog'langan</p>
                     </div>
                   </div>
                 ) : (
-                  // ❌ Telegram bog'lanmagan
-                  <div className="text-center space-y-4 py-2">
-                    <div className="flex items-center justify-center gap-2 mb-2">
-                      <svg className="w-5 h-5 text-blue-500" viewBox="0 0 24 24" fill="currentColor">
-                        <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z"/>
-                      </svg>
-                      <p className="text-sm font-medium text-foreground">
-                        {t("profile.notConnectedTelegram")}
-                      </p>
+                  <div className="text-center space-y-4">
+                    <div className="flex items-center justify-center gap-3 mb-4">
+                      <div className="w-12 h-12 bg-blue-500 rounded-full flex items-center justify-center">
+                        <svg className="w-6 h-6 text-white" viewBox="0 0 24 24" fill="currentColor">
+                          <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z"/>
+                        </svg>
+                      </div>
+                      <div>
+                        <h3 className="font-semibold text-gray-800">{t("profile.notConnectedTelegram")}</h3>
+                        <p className="text-sm text-gray-600">Telegram hisobingiz bog'lanmagan</p>
+                      </div>
                     </div>
-                    <p className="text-sm text-muted-foreground">
-                      {t("profile.telegramInstructions")}
-                    </p>
-                    
+
                     {!telegramLinkUrl ? (
-                      // Link generatsiya qilish tugmasi
                       <Button
                         onClick={handleGetTelegramLink}
-                        className="rounded-xl w-full py-2 bg-blue-500 hover:bg-blue-600"
+                        className="w-full bg-gradient-to-r from-blue-500 to-purple-600 hover:from-blue-600 hover:to-purple-700 text-white rounded-xl py-3"
                       >
                         🔗 {t("profile.connectTelegram")}
                       </Button>
                     ) : (
-                      // Havola olingan, ochish tugmasi
                       <div className="space-y-3">
                         <Button
                           onClick={() => window.open(telegramLinkUrl, "_blank")}
-                          className="rounded-xl w-full py-2 bg-blue-500 hover:bg-blue-600"
+                          className="w-full bg-gradient-to-r from-green-500 to-teal-600 hover:from-green-600 hover:to-teal-700 text-white rounded-xl py-3"
                         >
                           {t("profile.openInTelegram")}
                         </Button>
-                        <p className="text-xs text-muted-foreground">
+                        <p className="text-xs text-gray-500">
                           ⏰ {t("profile.linkTimeLimit")}
                         </p>
                         <Button
                           onClick={handleGetTelegramLink}
                           variant="outline"
                           size="sm"
-                          className="w-full text-xs"
+                          className="w-full text-xs border-gray-300"
                         >
                           🔄 {t("profile.newTelegramLink")}
                         </Button>
@@ -1016,114 +1024,115 @@ const Profile = () => {
             </Card>
           </div>
         )}
-        
-        <div className="container px-4 flex justify-between">
+
+        {/* Action Buttons */}
+        <div className="max-w-2xl mx-auto flex gap-4">
           <Button
             onClick={handleLogout}
-            className="bg-green-600 p-2 rounded-xl mb-2 text-white hover:bg-green-700"
+            className="flex-1 bg-gradient-to-r from-red-500 to-pink-600 hover:from-red-600 hover:to-pink-700 text-white rounded-xl py-3"
           >
             {t("nav.logout")}
           </Button>
           <Button
             onClick={handleBackWithReload}
-            className="bg-green-600 p-2 mb-2 rounded-xl text-white hover:bg-green-700"
+            className="flex-1 bg-gradient-to-r from-gray-500 to-gray-600 hover:from-gray-600 hover:to-gray-700 text-white rounded-xl py-3"
           >
             {t("common.back")}
           </Button>
         </div>
-      </div>
 
-      <div className="container px-4 pt-8 pb-24">
-        <div className="text-center mb-8">
-          <h1 className="text-3xl md:text-4xl font-serif font-bold text-foreground mb-4">
-            {t("profile.choosePlan")}
-          </h1>
-          <p className="text-muted-foreground text-lg max-w-2xl mx-auto">
-            {t("profile.description")}
-          </p>
-        </div>
+        {/* Plans Section */}
+        <div className="max-w-5xl mx-auto">
+          <div className="text-center mb-8">
+            <h2 className="text-3xl md:text-4xl font-bold text-gray-800 mb-4">
+              {t("profile.choosePlan")}
+            </h2>
+            <p className="text-gray-600 text-lg max-w-2xl mx-auto">
+              {t("profile.description")}
+            </p>
+          </div>
 
-        <div className="grid md:grid-cols-3 gap-6 max-w-5xl mx-auto">
-          {plans.map((plan, index) => (
-            <Card
-              key={plan.name}
-              className={`relative ${plan.color} ${
-                plan.popular ? "scale-105 shadow-xl" : "shadow-md"
-              } transition-all duration-300 hover:scale-105 hover:shadow-xl`}
-            >
-              {plan.popular && (
-                <Badge className="absolute -top-3 left-1/2 transform -translate-x-1/2 bg-amber-500 text-white border-0 px-4 py-1">
-                  <Star className="w-3 h-3 mr-1 fill-current" />
-                  {t("profile.recommended")}
-                </Badge>
-              )}
-              <CardHeader className="text-center pb-4">
-                <CardTitle className="text-xl font-serif font-bold mb-2 ">
-                  {plan.name}
-                </CardTitle>
-                <div className="flex items-baseline justify-center gap-2">
-                  {plan.name === "Standard" ? (
-                    <>
-                      <span className="text-3xl font-bold text-primary line-through">
-                        ₽{plan.price}
-                      </span>
-                      <span className="text-3xl text-primary">/</span>
+          <div className="grid md:grid-cols-3 gap-6">
+            {plans.map((plan, index) => (
+              <Card
+                key={plan.name}
+                className={`relative overflow-hidden ${plan.color} ${
+                  plan.popular ? "scale-105 shadow-2xl ring-2 ring-amber-300" : "shadow-lg"
+                } transition-all duration-300 hover:scale-105 hover:shadow-xl bg-white`}
+              >
+                {plan.popular && (
+                  <div className="absolute -top-3 left-1/2 transform -translate-x-1/2">
+                    <Badge className="bg-gradient-to-r from-amber-400 to-yellow-500 text-white border-0 px-4 py-1 shadow-lg">
+                      <Star className="w-3 h-3 mr-1 fill-current" />
+                      {t("profile.recommended")}
+                    </Badge>
+                  </div>
+                )}
 
-                      <span className="text-3xl font-bold text-red-600">
-                        Free
-                      </span>
-                    </>
-                  ) : plan.isFree ? (
-                    <>
-                      <span className="text-3xl font-bold text-primary">
+                <CardHeader className="text-center pb-4 pt-6">
+                  <CardTitle className="text-xl font-bold mb-2 text-gray-800">
+                    {plan.name}
+                  </CardTitle>
+                  <div className="flex items-baseline justify-center gap-2">
+                    {plan.name === "Standard" ? (
+                      <>
+                        <span className="text-3xl font-bold text-gray-400 line-through">
+                          ₽{plan.price}
+                        </span>
+                        <span className="text-2xl text-green-600 font-bold">
+                          Free
+                        </span>
+                      </>
+                    ) : plan.isFree ? (
+                      <span className="text-3xl font-bold text-gray-800">
                         {plan.price}
                       </span>
-                    </>
-                  ) : (
-                    <>
-                      <span className="text-3xl font-bold text-primary">
-                        ₽{plan.price}
-                      </span>
-                      <span className="text-3xl text-primary">/</span>
-                      <span className="text-muted-foreground text-2xl">
-                        {t("plan.period")}
-                      </span>
-                    </>
-                  )}
-                </div>
-              </CardHeader>
+                    ) : (
+                      <>
+                        <span className="text-3xl font-bold text-gray-800">
+                          ₽{plan.price}
+                        </span>
+                        <span className="text-xl text-gray-600">/</span>
+                        <span className="text-lg text-gray-600">
+                          {t("plan.period")}
+                        </span>
+                      </>
+                    )}
+                  </div>
+                </CardHeader>
 
-              <CardContent className="pb-6">
-                <ul className="space-y-3">
-                  {plan.features.map((feature, featureIndex) => (
-                    <li key={featureIndex} className="flex items-start gap-3">
-                      <Check className="w-5 h-5 text-primary mt-0.5 flex-shrink-0" />
-                      <span className="text-foreground">{t(feature)}</span>
-                    </li>
-                  ))}
-                </ul>
-              </CardContent>
+                <CardContent className="pb-6">
+                  <ul className="space-y-3">
+                    {plan.features.map((feature, featureIndex) => (
+                      <li key={featureIndex} className="flex items-start gap-3">
+                        <Check className="w-5 h-5 text-green-500 mt-0.5 flex-shrink-0" />
+                        <span className="text-gray-700">{t(feature)}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </CardContent>
 
-              <CardFooter>
-                <Button
-                  className={`w-full ${plan.buttonClass || ""}`}
-                  variant={plan.buttonVariant}
-                  size="lg"
-                  disabled={plan.disabled}
-                  onClick={() =>
-                    !plan.disabled &&
-                    navigate(`/plan/${plan.name.toLowerCase()}`)
-                  }
-                >
-                  {t("plan.buttonText")}
-                </Button>
-              </CardFooter>
-            </Card>
-          ))}
-        </div>
+                <CardFooter>
+                  <Button
+                    className={`w-full rounded-xl py-3 ${plan.buttonClass || ""}`}
+                    variant={plan.buttonVariant}
+                    size="lg"
+                    disabled={plan.disabled}
+                    onClick={() =>
+                      !plan.disabled &&
+                      navigate(`/plan/${plan.name.toLowerCase()}`)
+                    }
+                  >
+                    {plan.name === "Standard" ? "Get Started" : t("plan.buttonText")}
+                  </Button>
+                </CardFooter>
+              </Card>
+            ))}
+          </div>
 
-        <div className="text-center mt-12">
-          <p className="text-muted-foreground text-sm">{t("plan.week")}</p>
+          <div className="text-center mt-8">
+            <p className="text-gray-500 text-sm">{t("plan.week")}</p>
+          </div>
         </div>
       </div>
 
