@@ -107,6 +107,12 @@ const ProtectedRoute = ({ children, requireSubscription, probeUrl }: Props) => {
   // Check if we have a token
   if (!token) {
     console.log('🚫 ProtectedRoute: No token found, redirecting to login');
+    console.log('🔍 Token check details:', {
+      token: token,
+      isTelegramMiniApp: isTelegramMiniApp(),
+      // For web users, token is in sessionStorage, for Telegram users in localStorage
+      storageType: isTelegramMiniApp() ? 'localStorage' : 'sessionStorage'
+    });
     return (
       <Navigate
         to="/login"
@@ -117,6 +123,11 @@ const ProtectedRoute = ({ children, requireSubscription, probeUrl }: Props) => {
   }
 
   console.log('✅ ProtectedRoute: Token found, allowing access');
+  console.log('🔍 ProtectedRoute token details:', {
+    token: token.substring(0, 20) + '...',
+    isTelegramMiniApp: isTelegramMiniApp(),
+    storageType: isTelegramMiniApp() ? 'localStorage' : 'sessionStorage'
+  });
 
   if (!requireSubscription || requireSubscription.length === 0) {
     return <>{children}</>;

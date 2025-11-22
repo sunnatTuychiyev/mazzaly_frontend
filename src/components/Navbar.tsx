@@ -171,7 +171,7 @@ import { Button } from "@/components/ui/button";
 import Cookies from "js-cookie";
 import { Input } from "@/components/ui/input";
 import { useTranslation } from "@/contexts/TranslationContext";
-import { getAccessToken } from "@/utils/auth";
+import { getAccessToken, logout } from "@/utils/auth";
 
 const Navbar = () => {
   const [hasUser, setHasUser] = useState(false);
@@ -224,8 +224,7 @@ const Navbar = () => {
   };
 
   const handleLogout = () => {
-    Cookies.remove("user");
-    window.location.reload();
+    logout();
   };
 
   const handleChangeLanguage = (code: "uz" | "ru") => {

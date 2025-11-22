@@ -647,7 +647,7 @@ import {
 import { useTranslation } from "@/contexts/TranslationContext";
 import MobileBottomNavbar from "@/components/MobileBottomNavbar";
 import EmailLinking from "@/components/EmailLinking";
-import { isTelegramMiniApp, getTelegramLinkURL, authFetch, getAccessToken } from "@/utils/auth";
+import { isTelegramMiniApp, getTelegramLinkURL, authFetch, getAccessToken, logout } from "@/utils/auth";
 import { useToast } from "@/hooks/use-toast";
 
 const Profile = () => {
@@ -669,8 +669,7 @@ const Profile = () => {
   };
 
   const handleLogout = () => {
-    Cookies.remove("user");
-    window.location.reload();
+    logout();
   };
 
   const handleBackWithReload = () => {

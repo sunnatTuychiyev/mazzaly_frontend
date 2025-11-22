@@ -543,7 +543,7 @@
 // };
 
 // // ====== localStorage (Mini App) funksiyalari ======
-// export const getUserLocalStorage = (): UserCookie | null => {
+// export export const getUserLocalStorage = (): UserCookie | null => {
 //   if (typeof window === "undefined" || !window.localStorage) return null;
   
 //   try {
@@ -1144,19 +1144,91 @@ const COOKIE_NAME = "user";
 // ====== Cookie (Web) funksiyalari ======
 export const getUserCookie = (): UserCookie | null => {
   const value = Cookies.get(COOKIE_NAME);
+  console.log('🍪 getUserCookie: Raw cookie value exists:', !!value);
+  if (value) {
+    console.log('🍪 Cookie raw value (first 50 chars):', value.substring(0, 50));
+  }
   if (!value) return null;
   try {
-    return JSON.parse(value) as UserCookie;
-  } catch {
+    const parsed = JSON.parse(value) as UserCookie;
+    console.log('🍪 getUserCookie: Parsed successfully, has access:', !!parsed.access);
+    return parsed;
+  } catch (error) {
+    console.error('🍪 getUserCookie: Parse error:', error);
     return null;
   }
 };
 
 export const setUserCookie = (data: UserCookie) => {
-  Cookies.set(COOKIE_NAME, JSON.stringify(data), { expires: 7 });
+  Cookies.set(COOKIE_NAME, JSON.stringify(data), { 
+    expires: 7,
+    path: '/',
+    // sameSite: 'Lax' // Temporarily remove sameSite to test
+  });
 };
 
-// ====== localStorage (Mini App) funksiyalari ======
+// ====== Web storage (sessionStorage for web users) ======
+export const getUserSessionStorage = (): UserCookie | null => {
+  if (typeof window === "undefined" || !window.sessionStorage) return null;
+  
+  try {
+    const access = sessionStorage.getItem("access_token");
+    const refresh = sessionStorage.getItem("refresh_token");
+    const userStr = sessionStorage.getItem("user");
+    
+    if (!access || !userStr) return null;
+    
+    const user = JSON.parse(userStr);
+    
+    return {
+      email: user.email || `web_${user.email}@mazzaly.uz`,
+      uid: user.id,
+      access: access,
+      refresh: refresh || undefined,
+      subscription_plan: user.subscription_plan || "standard",
+    };
+  } catch {
+    return null;
+  }
+};
+
+export const setUserSessionStorage = (data: UserCookie) => {
+  if (typeof window === "undefined" || !window.sessionStorage) return;
+  
+  try {
+    sessionStorage.setItem("access_token", data.access);
+    if (data.refresh) {
+      sessionStorage.setItem("refresh_token", data.refresh);
+    }
+    sessionStorage.setItem("user", JSON.stringify({
+      id: data.uid,
+      email: data.email,
+      subscription_plan: data.subscription_plan,
+    }));
+  } catch (e) {
+    console.error("Failed to save to sessionStorage:", e);
+  }
+};
+
+export const setUserLocalStorage = (data: UserCookie) => {
+  if (typeof window === "undefined" || !window.localStorage) return;
+  
+  try {
+    localStorage.setItem("access_token", data.access);
+    if (data.refresh) {
+      localStorage.setItem("refresh_token", data.refresh);
+    }
+    localStorage.setItem("user", JSON.stringify({
+      id: data.uid,
+      email: data.email,
+      telegram_id: data.email.includes("telegram_") ? data.email.split("_")[1].split("@")[0] : null,
+      subscription_plan: data.subscription_plan,
+    }));
+  } catch (e) {
+    console.error("Failed to save to localStorage:", e);
+  }
+};
+
 export const getUserLocalStorage = (): UserCookie | null => {
   if (typeof window === "undefined" || !window.localStorage) return null;
   
@@ -1181,29 +1253,17 @@ export const getUserLocalStorage = (): UserCookie | null => {
   }
 };
 
-export const setUserLocalStorage = (data: UserCookie) => {
-  if (typeof window === "undefined" || !window.localStorage) return;
-  
-  try {
-    localStorage.setItem("access_token", data.access);
-    if (data.refresh) {
-      localStorage.setItem("refresh_token", data.refresh);
-    }
-    localStorage.setItem("user", JSON.stringify({
-      id: data.uid,
-      email: data.email,
-      telegram_id: data.email.includes("telegram_") ? data.email.split("_")[1].split("@")[0] : null,
-      subscription_plan: data.subscription_plan,
-    }));
-  } catch (e) {
-    console.error("Failed to save to localStorage:", e);
-  }
-};
-
 // ====== Universal funksiyalar (Mini App yoki Web) ======
 export const logout = () => {
   // Cookie'ni o'chirish (Web)
   Cookies.remove(COOKIE_NAME);
+  
+  // sessionStorage'ni o'chirish (Web)
+  if (typeof window !== "undefined" && window.sessionStorage) {
+    sessionStorage.removeItem("access_token");
+    sessionStorage.removeItem("refresh_token");
+    sessionStorage.removeItem("user");
+  }
   
   // localStorage'ni o'chirish (Mini App)
   if (typeof window !== "undefined" && window.localStorage) {
@@ -1220,11 +1280,18 @@ export const getAccessToken = (): string | null => {
     // Telegram Mini App'da localStorage'dan
     if (isTelegramMiniApp()) {
       const token = localStorage.getItem("access_token");
-      return token && token !== 'null' && token !== 'undefined' ? token : null;
+      const validToken = token && token !== 'null' && token !== 'undefined' ? token : null;
+      console.log('🔑 getAccessToken: Telegram Mini App mode, token:', validToken ? 'EXISTS' : 'NOT FOUND');
+      return validToken;
     }
-    // Web saytda Cookie'dan
-    const userCookie = getUserCookie();
-    return userCookie?.access || null;
+    // Web saytda sessionStorage'dan (temporary test)
+    const userSession = getUserSessionStorage();
+    const token = userSession?.access || null;
+    console.log('🔑 getAccessToken: Web mode (sessionStorage), data exists:', !!userSession, 'token exists:', !!token);
+    if (userSession) {
+      console.log('🔑 Session data:', { email: userSession.email, uid: userSession.uid, hasAccess: !!userSession.access });
+    }
+    return token;
   } catch (error) {
     console.error('❌ Error getting access token:', error);
     return null;
@@ -1238,9 +1305,11 @@ export const getRefreshToken = (): string | null => {
       const token = localStorage.getItem("refresh_token");
       return token && token !== 'null' && token !== 'undefined' ? token : null;
     }
-    // Web saytda Cookie'dan
-    const userCookie = getUserCookie();
-    return userCookie?.refresh || null;
+    // Web saytda sessionStorage'dan
+    const userSession = getUserSessionStorage();
+    const token = userSession?.refresh || null;
+    console.log('🔄 getRefreshToken: Web mode (sessionStorage), token exists:', !!token);
+    return token;
   } catch (error) {
     console.error('❌ Error getting refresh token:', error);
     return null;
@@ -1338,6 +1407,12 @@ export const refreshAccessToken = async (): Promise<string | null> => {
           const user = getUserCookie();
           if (user) {
             setUserCookie({ ...user, access: data.access });
+          }
+          
+          // Update sessionStorage for web users
+          const userSession = getUserSessionStorage();
+          if (userSession) {
+            setUserSessionStorage({ ...userSession, access: data.access });
           }
           
           // Update localStorage for Telegram Mini App
@@ -1549,7 +1624,13 @@ export const getSubscriptionPlan = (): "standard" | "healthy" | "premium" => {
     const userData = getUserLocalStorage();
     return (userData?.subscription_plan as any) ?? "standard";
   }
-  return (getUserCookie?.()?.subscription_plan as any) ?? "standard";
+  // Web users - check sessionStorage first, then cookies
+  const userSession = getUserSessionStorage();
+  if (userSession?.subscription_plan) {
+    return userSession.subscription_plan as any;
+  }
+  const userCookie = getUserCookie();
+  return (userCookie?.subscription_plan as any) ?? "standard";
 };
 
 /** ====== Telegram Mini App Detection ====== */

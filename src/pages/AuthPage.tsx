@@ -371,7 +371,7 @@
 // import { Loader2 } from "lucide-react";
 // import Cookies from "js-cookie";
 // import { useToast } from "@/hooks/use-toast";
-// import { isTelegramMiniApp, loginWithTelegram, getAccessToken } from "@/utils/auth";
+// import { isTelegramMiniApp, loginWithTelegram, getAccessToken, setUserSessionStorage } from "@/utils/auth";
 
 // const API_BASE_URL = "https://api.mazzaly.uz/api";
 
@@ -795,7 +795,7 @@ import {
 import { Loader2 } from "lucide-react";
 import Cookies from "js-cookie";
 import { useToast } from "@/hooks/use-toast";
-import { isTelegramMiniApp, hasTelegramInitData, getAccessToken } from "@/utils/auth";
+import { isTelegramMiniApp, hasTelegramInitData, getAccessToken, setUserSessionStorage } from "@/utils/auth";
 import { useTelegramAuth } from "@/hooks/useTelegramAuth";
 
 const API_BASE_URL = "https://api.mazzaly.uz/api";
@@ -957,6 +957,7 @@ const AuthPage = () => {
     };
     
     console.log('💾 Saving to cookie:', cookieData);
+    console.log('💾 Cookie settings:', { expires: 7, path: '/', /* sameSite: 'Lax' */ });
     
     Cookies.set(
       "user",
@@ -964,9 +965,16 @@ const AuthPage = () => {
       { 
         expires: 7,
         path: '/',
-        sameSite: 'Lax'
+        // sameSite: 'Lax'
       }
     );
+    
+    // Verify cookie was set
+    const verifyCookie = Cookies.get("user");
+    console.log('✅ Cookie saved, verification:', !!verifyCookie);
+    if (verifyCookie) {
+      console.log('✅ Cookie content (first 50 chars):', verifyCookie.substring(0, 50));
+    }
     
     console.log('✅ Cookie saved successfully');
   };
@@ -1008,11 +1016,26 @@ const AuthPage = () => {
 
       if (!access || !refresh) throw new Error(t.tokenError);
 
-      saveUserToCookie(user, access, refresh, plan);
+      setUserSessionStorage({
+        email: user.email,
+        uid: user.id || "no-id",
+        access,
+        refresh,
+        subscription_plan: plan || "standard",
+      });
       toast({
         title: t.loginSuccessTitle,
         description: t.loginSuccessDescription,
       });
+      
+      // Debug: Token saqlanishini tekshirish
+      console.log('🔐 Login successful - checking token storage:', {
+        savedToken: access.substring(0, 20) + '...',
+        getAccessToken: getAccessToken(),
+        storageType: isTelegramMiniApp() ? 'localStorage' : 'sessionStorage',
+        isTelegramMiniApp: isTelegramMiniApp()
+      });
+      
       navigate("/");
     } catch (err: any) {
       toast({
