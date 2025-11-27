@@ -113,6 +113,7 @@
 
 import { authFetch } from "@/utils/auth";
 import { getRecipeById } from "@/data/recipes";
+import type { Recipe } from "@/data/recipes";
 
 /* --------- Types --------- */
 export interface ShoppingListItem {
@@ -346,8 +347,9 @@ export const addRecipeIngredients = async (recipeId: number) => {
     if (FALLBACK_MODE) {
       const recipe = await getRecipeById(String(recipeId));
       if (!recipe || (recipe as any).error) return false;
+      const rec = recipe as Recipe;
 
-      const ing = (recipe.ingredients || []) as Array<{
+      const ing = (rec.ingredients || []) as Array<{
         id?: number | string;
         name: string;
         amount?: string | number | null;
@@ -367,7 +369,8 @@ export const addRecipeIngredients = async (recipeId: number) => {
       return true;
     }
 
-    const res = await authFetch(`${BACKEND_API}/shopping-list/add-recipe/`, {
+    const lang = getLanguage();
+    const res = await authFetch(`${BACKEND_API}/shopping-list/add-recipe/?lang=${lang}`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ recipe_id: recipeId }),
@@ -388,8 +391,9 @@ export const addRecipeIngredients = async (recipeId: number) => {
     FALLBACK_MODE = true;
     const recipe = await getRecipeById(String(recipeId));
     if (!recipe || (recipe as any).error) return false;
+    const rec = recipe as Recipe;
 
-    const ing = (recipe.ingredients || []) as Array<{
+    const ing = (rec.ingredients || []) as Array<{
       id?: number | string;
       name: string;
       amount?: string | number | null;

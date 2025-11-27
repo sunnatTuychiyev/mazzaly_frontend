@@ -52,7 +52,7 @@ const MealPlannerPage = () => {
   const [addType, setAddType] = useState<(typeof MEAL_TYPES)[number]>(
     MEAL_TYPES[0]
   );
-  const [time, setTime] = useState(addType.defaultTime);
+  const [time, setTime] = useState<string>(addType.defaultTime);
   const [recipeId, setRecipeId] = useState("");
   const [recipes, setRecipes] = useState<{ id: number; name: string }[]>([]);
   const [customMeal, setCustomMeal] = useState("");
@@ -77,17 +77,20 @@ const MealPlannerPage = () => {
 
   useEffect(() => {
     (async () => {
-      const [plansData, recipeCards] = await Promise.all([
-        fetchMealPlans(),
-        fetchRecipeCards(),
-      ]);
-      setPlans(plansData);
-      setRecipes(
-        recipeCards.map((r) => ({
-          id: r.id,
-          name: r.name,
-        }))
-      );
+      try {
+        const [plansData, recipeCardPage] = await Promise.all([
+          fetchMealPlans(),
+          fetchRecipeCards(1, 50),
+        ]);
+        setPlans(Array.isArray(plansData) ? plansData : []);
+        const list = (recipeCardPage && Array.isArray((recipeCardPage as any).recipes))
+          ? (recipeCardPage as any).recipes
+          : [];
+        setRecipes(list.map((r: any) => ({ id: r.id, name: r.name })));
+      } catch (e) {
+        setPlans([]);
+        setRecipes([]);
+      }
     })();
   }, []);
 

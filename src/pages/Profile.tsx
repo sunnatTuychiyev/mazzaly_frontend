@@ -661,6 +661,8 @@ const Profile = () => {
   const [name, setName] = useState<string>("");
   const [telegramId, setTelegramId] = useState<string | null>(null);
   const [telegramLinkUrl, setTelegramLinkUrl] = useState<string | null>(null);
+  const [subscriptionPlan, setSubscriptionPlan] = useState<string>("");
+  const [subscriptionEndDate, setSubscriptionEndDate] = useState<string>("");
   const subscriptionError = (location.state as { subscriptionError?: boolean })
     ?.subscriptionError;
 
@@ -715,6 +717,29 @@ const Profile = () => {
                            (userData.email ? userData.email.split("@")[0] : "");
           setName(firstName || "User");
           console.log("👤 Name set to:", firstName);
+          
+          // ✅ SUBSCRIPTION PLAN AND END DATE
+          if (userData.subscription_plan) {
+            console.log("✅ Subscription plan found:", userData.subscription_plan);
+            setSubscriptionPlan(userData.subscription_plan);
+          } else {
+            console.log("⚠️ No subscription_plan in response");
+            setSubscriptionPlan("");
+          }
+          
+          if (userData.subscriptions && Array.isArray(userData.subscriptions) && userData.subscriptions.length > 0) {
+            const activeSubscription = userData.subscriptions.find((sub: any) => sub.is_active);
+            if (activeSubscription && activeSubscription.end_date) {
+              console.log("✅ Active subscription end_date:", activeSubscription.end_date);
+              setSubscriptionEndDate(activeSubscription.end_date);
+            } else {
+              console.log("⚠️ No active subscription with end_date found");
+              setSubscriptionEndDate("");
+            }
+          } else {
+            console.log("⚠️ No subscriptions array in response");
+            setSubscriptionEndDate("");
+          }
           
           // ✅ TELEGRAM ID - Barcha mumkin bo'lgan variantlarni tekshirish
           const tgId = userData.telegram_id || userData.telegramId || userData.telegram?.id || null;
@@ -978,6 +1003,30 @@ const Profile = () => {
 
       {/* Content Section */}
       <div className="container mx-auto px-4 py-6 space-y-6">
+        {/* Action Buttons */}
+        <div className="max-w-2xl mx-auto">
+          <div className="grid grid-cols-2 gap-4">
+            <Button
+              onClick={handleLogout}
+              className="bg-gradient-to-r from-red-500 to-pink-600 hover:from-red-600 hover:to-pink-700 text-white rounded-xl py-4 shadow-lg hover:shadow-xl transition-all duration-300 transform hover:-translate-y-1"
+            >
+              <svg className="w-5 h-5 mr-2" fill="currentColor" viewBox="0 0 20 20">
+                <path fillRule="evenodd" d="M3 3a1 1 0 00-1 1v12a1 1 0 102 0V4a1 1 0 00-1-1zm10.293 9.293a1 1 0 001.414 1.414l3-3a1 1 0 000-1.414l-3-3a1 1 0 10-1.414 1.414L14.586 9H7a1 1 0 100 2h7.586l-1.293 1.293z" clipRule="evenodd"/>
+              </svg>
+              {t("nav.logout")}
+            </Button>
+            <Button
+              onClick={handleBackWithReload}
+              className="bg-gradient-to-r from-gray-500 to-gray-600 hover:from-gray-600 hover:to-gray-700 text-white rounded-xl py-4 shadow-lg hover:shadow-xl transition-all duration-300 transform hover:-translate-y-1"
+            >
+              <svg className="w-5 h-5 mr-2" fill="currentColor" viewBox="0 0 20 20">
+                <path fillRule="evenodd" d="M9.707 16.707a1 1 0 01-1.414 0l-6-6a1 1 0 010-1.414l6-6a1 1 0 011.414 1.414L5.414 9H17a1 1 0 110 2H5.414l4.293 4.293a1 1 0 010 1.414z" clipRule="evenodd"/>
+              </svg>
+              {t("common.back")}
+            </Button>
+          </div>
+        </div>
+
         {/* Compute linking states */}
         {(() => {
           const placeholderEmail = email?.endsWith("@telegram.local");
@@ -987,46 +1036,61 @@ const Profile = () => {
           if (!hasTelegram && !placeholderEmail) {
             return (
           <div className="max-w-2xl mx-auto">
-            <Card className="shadow-lg border-0 bg-gradient-to-r from-blue-50 to-indigo-50">
-              <CardContent className="p-6">
-                <div className="text-center space-y-4">
-                  <div className="flex items-center justify-center gap-3 mb-4">
-                    <div className="w-12 h-12 bg-blue-500 rounded-full flex items-center justify-center">
-                      <svg className="w-6 h-6 text-white" viewBox="0 0 24 24" fill="currentColor">
-                        <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z"/>
-                      </svg>
-                    </div>
-                    <div>
-                      <h3 className="font-semibold text-gray-800">{t("profile.connectTelegram")}</h3>
-                      <p className="text-sm text-gray-600">Telegram hisobingizni ulang</p>
-                    </div>
+            <Card className="shadow-xl border-0 bg-gradient-to-br from-blue-50 via-indigo-50 to-purple-50 overflow-hidden">
+              <div className="bg-gradient-to-r from-blue-500 to-purple-600 px-6 py-4">
+                <div className="flex items-center justify-center gap-3">
+                  <div className="w-10 h-10 bg-white/20 backdrop-blur-sm rounded-full flex items-center justify-center">
+                    <svg className="w-5 h-5 text-white" viewBox="0 0 24 24" fill="currentColor">
+                      <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm4.64 6.56c-.21 2.26-1.13 7.74-1.6 10.27-.2 1.08-.59 1.44-.97 1.47-.82.07-1.45-.54-2.23-1.06-1.24-.82-1.94-1.33-3.14-2.13-1.39-.91-.49-1.41.3-2.23.21-.22 3.77-3.46 3.83-3.75.01-.04.01-.18-.07-.26s-.17-.04-.24-.02c-.1.02-1.71 1.09-4.84 3.2-.46.32-.87.47-1.24.47-.41-.01-1.19-.23-1.77-.42-.71-.23-1.28-.35-1.23-.74.03-.2.3-.41.82-.62 3.21-1.4 5.35-2.32 6.43-2.76 3.06-1.27 3.69-1.49 4.11-1.5.09 0 .29.02.42.12.11.09.14.21.16.31-.01.05.01.18 0 .27z"/>
+                    </svg>
                   </div>
+                  <h3 className="font-bold text-white text-lg">{t("profile.connectTelegram")}</h3>
+                </div>
+              </div>
+              <CardContent className="p-8">
+                <div className="text-center space-y-6">
+                  <p className="text-gray-600 text-medium">
+                    Telegram hisobingizni ulang va barcha imkoniyatlardan foydalaning
+                  </p>
 
                   {!telegramLinkUrl ? (
                     <Button
                       onClick={handleGetTelegramLink}
-                      className="w-full bg-gradient-to-r from-blue-500 to-purple-600 hover:from-blue-600 hover:to-purple-700 text-white rounded-xl py-3"
+                      className="w-full bg-gradient-to-r from-blue-500 to-purple-600 hover:from-blue-600 hover:to-purple-700 text-white rounded-xl py-4 shadow-lg hover:shadow-xl transition-all duration-300 transform hover:-translate-y-1"
                     >
-                      🔗 {t("profile.connectTelegram")}
+                      <svg className="w-5 h-5 mr-2" viewBox="0 0 24 24" fill="currentColor">
+                        <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm4.64 6.56c-.21 2.26-1.13 7.74-1.6 10.27-.2 1.08-.59 1.44-.97 1.47-.82.07-1.45-.54-2.23-1.06-1.24-.82-1.94-1.33-3.14-2.13-1.39-.91-.49-1.41.3-2.23.21-.22 3.77-3.46 3.83-3.75.01-.04.01-.18-.07-.26s-.17-.04-.24-.02c-.1.02-1.71 1.09-4.84 3.2-.46.32-.87.47-1.24.47-.41-.01-1.19-.23-1.77-.42-.71-.23-1.28-.35-1.23-.74.03-.2.3-.41.82-.62 3.21-1.4 5.35-2.32 6.43-2.76 3.06-1.27 3.69-1.49 4.11-1.5.09 0 .29.02.42.12.11.09.14.21.16.31-.01.05.01.18 0 .27z"/>
+                      </svg>
+                      {t("profile.connectTelegram")}
                     </Button>
                   ) : (
-                    <div className="space-y-3">
+                    <div className="space-y-4">
                       <Button
                         onClick={() => window.open(telegramLinkUrl, "_blank")}
-                        className="w-full bg-gradient-to-r from-green-500 to-teal-600 hover:from-green-600 hover:to-teal-700 text-white rounded-xl py-3"
+                        className="w-full bg-gradient-to-r from-green-500 to-teal-600 hover:from-green-600 hover:to-teal-700 text-white rounded-xl py-4 shadow-lg hover:shadow-xl transition-all duration-300 transform hover:-translate-y-1"
                       >
+                        <svg className="w-5 h-5 mr-2" fill="currentColor" viewBox="0 0 20 20">
+                          <path fillRule="evenodd" d="M11.3 1.046A1 1 0 0112 2v5h4a1 1 0 01.82 1.573l-7 10A1 1 0 018 18v-5H4a1 1 0 01-.82-1.573l7-10a1 1 0 011.12-.38z" clipRule="evenodd"/>
+                        </svg>
                         {t("profile.openInTelegram")}
                       </Button>
-                      <p className="text-xs text-gray-500">
-                        ⏰ {t("profile.linkTimeLimit")}
-                      </p>
+                      <div className="bg-amber-50 border border-amber-200 rounded-lg p-3">
+                        <p className="text-xs text-amber-700 flex items-center justify-center gap-1">
+                          <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
+                            <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm1-12a1 1 0 10-2 0v4a1 1 0 00.293.707l2.828 2.829a1 1 0 101.415-1.415L11 9.586V6z" clipRule="evenodd"/>
+                          </svg>
+                          {t("profile.linkTimeLimit")}
+                        </p>
+                      </div>
                       <Button
                         onClick={handleGetTelegramLink}
                         variant="outline"
-                        size="sm"
-                        className="w-full text-xs border-gray-300"
+                        className="w-full border-gray-300 text-gray-700 hover:bg-gray-50 rounded-xl py-3"
                       >
-                        🔄 {t("profile.newTelegramLink")}
+                        <svg className="w-4 h-4 mr-2" fill="currentColor" viewBox="0 0 20 20">
+                          <path fillRule="evenodd" d="M4 2a1 1 0 011 1v2.101a7.002 7.002 0 0111.601 2.566 1 1 0 11-1.885.666A5.002 5.002 0 005.999 7H9a1 1 0 010 2H4a1 1 0 01-1-1V3a1 1 0 011-1zm.008 9.057a1 1 0 011.276.61A5.002 5.002 0 0014.001 13H11a1 1 0 110-2h5a1 1 0 011 1v5a1 1 0 11-2 0v-2.101a7.002 7.002 0 01-11.601-2.566 1 1 0 01.61-1.276z" clipRule="evenodd"/>
+                        </svg>
+                        {t("profile.newTelegramLink")}
                       </Button>
                     </div>
                   )}
@@ -1050,21 +1114,74 @@ const Profile = () => {
           return null;
         })()}
 
-        {/* Action Buttons */}
-        <div className="max-w-2xl mx-auto flex gap-4">
-          <Button
-            onClick={handleLogout}
-            className="flex-1 bg-gradient-to-r from-red-500 to-pink-600 hover:from-red-600 hover:to-pink-700 text-white rounded-xl py-3"
-          >
-            {t("nav.logout")}
-          </Button>
-          <Button
-            onClick={handleBackWithReload}
-            className="flex-1 bg-gradient-to-r from-gray-500 to-gray-600 hover:from-gray-600 hover:to-gray-700 text-white rounded-xl py-3"
-          >
-            {t("common.back")}
-          </Button>
-        </div>
+        {/* Subscription Info Section */}
+        {(subscriptionPlan || subscriptionEndDate) && (
+          <div className="max-w-2xl mx-auto">
+            <Card className="shadow-xl border-0 bg-gradient-to-br from-emerald-50 via-green-50 to-teal-50 overflow-hidden">
+              <div className="bg-gradient-to-r from-emerald-500 to-teal-600 px-6 py-4">
+                <div className="flex items-center justify-center gap-2">
+                  <div className="w-8 h-8 bg-white/20 backdrop-blur-sm rounded-full flex items-center justify-center">
+                    <svg className="w-4 h-4 text-white" fill="currentColor" viewBox="0 0 20 20">
+                      <path d="M9 2a1 1 0 000 2h2a1 1 0 100-2H9z"/>
+                      <path fillRule="evenodd" d="M4 5a2 2 0 012-2 1 1 0 000 2H6a2 2 0 100 4h2a2 2 0 100-4h-.5a1 1 0 000-2H8a2 2 0 012-2h2a2 2 0 012 2v9a2 2 0 01-2 2H6a2 2 0 01-2-2V5z" clipRule="evenodd"/>
+                    </svg>
+                  </div>
+                  <h2 className="text-xl font-bold text-white">
+                    {t("profile.currentSubscription")}
+                  </h2>
+                </div>
+              </div>
+              <CardContent className="p-8">
+                <div className="space-y-6">
+                  {subscriptionPlan && (
+                    <div className="bg-white rounded-2xl p-6 shadow-sm border border-emerald-100">
+                      <div className="flex items-center justify-between">
+                        <div>
+                          <p className="text-sm font-medium text-gray-500 mb-1">
+                            {t("profile.plan")}
+                          </p>
+                          <p className="text-2xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-emerald-600 to-teal-600 capitalize">
+                            {subscriptionPlan}
+                          </p>
+                        </div>
+                        <div className="w-12 h-12 bg-gradient-to-br from-emerald-100 to-teal-100 rounded-full flex items-center justify-center">
+                          <svg className="w-6 h-6 text-emerald-600" fill="currentColor" viewBox="0 0 20 20">
+                            <path d="M9 2a1 1 0 000 2h2a1 1 0 100-2H9z"/>
+                            <path fillRule="evenodd" d="M4 5a2 2 0 012-2 1 1 0 000 2H6a2 2 0 100 4h2a2 2 0 100-4h-.5a1 1 0 000-2H8a2 2 0 012-2h2a2 2 0 012 2v9a2 2 0 01-2 2H6a2 2 0 01-2-2V5z" clipRule="evenodd"/>
+                          </svg>
+                        </div>
+                      </div>
+                    </div>
+                  )}
+                  
+                  {subscriptionEndDate && (
+                    <div className="bg-white rounded-2xl p-6 shadow-sm border border-orange-100">
+                      <div className="flex items-center justify-between">
+                        <div>
+                          <p className="text-sm font-medium text-gray-500 mb-1">
+                            {t("profile.expiresOn")}
+                          </p>
+                          <p className="text-xl font-bold text-orange-600">
+                            {new Date(subscriptionEndDate).toLocaleDateString(language === "ru" ? "ru-RU" : "uz-UZ", {
+                              year: "numeric",
+                              month: "long",
+                              day: "numeric"
+                            })}
+                          </p>
+                        </div>
+                        <div className="w-12 h-12 bg-gradient-to-br from-orange-100 to-amber-100 rounded-full flex items-center justify-center">
+                          <svg className="w-6 h-6 text-orange-600" fill="currentColor" viewBox="0 0 20 20">
+                            <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm1-12a1 1 0 10-2 0v4a1 1 0 00.293.707l2.828 2.829a1 1 0 101.415-1.415L11 9.586V6z" clipRule="evenodd"/>
+                          </svg>
+                        </div>
+                      </div>
+                    </div>
+                  )}
+                </div>
+              </CardContent>
+            </Card>
+          </div>
+        )}
 
         {/* Plans Section */}
         <div className="max-w-5xl mx-auto">

@@ -41,7 +41,7 @@
 import { Navigate, useLocation } from "react-router-dom";
 import { ReactNode, useEffect, useState } from "react";
 import Cookies from "js-cookie";
-import { getAccessToken, getSubscriptionPlan, isTelegramMiniApp } from "@/utils/auth";
+import { getAccessToken, getSubscriptionPlan, isTelegramMiniApp, authFetch } from "@/utils/auth";
 
 type Props = {
   children: ReactNode;
@@ -71,14 +71,8 @@ const ProtectedRoute = ({ children, requireSubscription, probeUrl }: Props) => {
       }
       try {
         const lang = Cookies.get("language") || "uz";
-        const token = getAccessToken();
-        const res = await fetch(`${import.meta.env.VITE_LOCAL_API_URL || 'https://api.mazzaly.uz/api'}${probeUrl}?lang=${lang}`, { 
-          method: "GET",
-          headers: {
-            'Authorization': `Bearer ${token}`,
-            'Content-Type': 'application/json'
-          }
-        });
+        const path = String(probeUrl || '').replace(/^\/+/, '');
+        const res = await authFetch(`${path}?lang=${lang}`, { method: 'GET' });
         if (!mounted) return;
         setAllowedByProbe(res.ok);
       } catch {

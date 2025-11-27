@@ -16,6 +16,8 @@ interface ShoppingItem {
   id: string;
   name: string;
   checked: boolean;
+  amount?: string | number | null;
+  unit?: string | null;
 }
 
 interface ShoppingListProps {
@@ -25,7 +27,7 @@ interface ShoppingListProps {
 
 const ShoppingList = ({ shoppingList, onUpdateShoppingList }: ShoppingListProps) => {
   const [newItemText, setNewItemText] = useState<string>("");
-  const { t } = useTranslation();
+  const { t, language } = useTranslation();
 
   const addItem = async (): Promise<void> => {
     if (newItemText.trim() === "") {
@@ -82,6 +84,33 @@ const ShoppingList = ({ shoppingList, onUpdateShoppingList }: ShoppingListProps)
     await Promise.all(shoppingList.map((i) => deleteShoppingListItem(Number(i.id))));
     onUpdateShoppingList([]);
     toast.success(t("shopping.allCleared"));
+  };
+
+  const normalize = (s: string) => s.toLowerCase().replace(/[\u2018\u2019\u02BB]/g, "'").trim();
+  const UNIT_MAP: Record<string, { uz: string; ru: string }> = {
+    "bo'lak": { uz: "bo‘lak", ru: "ломтик" },
+    "hovuch": { uz: "hovuch", ru: "горсть" },
+    "choy qoshiq": { uz: "choy qoshiq", ru: "чайная ложка" },
+    "dona": { uz: "dona", ru: "шт" },
+    "chimdim": { uz: "chimdim", ru: "щепотка" },
+    // RU originals mapped back to ensure both directions
+    "ломтик": { uz: "bo‘lak", ru: "ломтик" },
+    "горсть": { uz: "hovuch", ru: "горсть" },
+    "чайная ложка": { uz: "choy qoshiq", ru: "чайная ложка" },
+    "шт": { uz: "dona", ru: "шт" },
+    "щепотка": { uz: "chimdim", ru: "щепотка" },
+  };
+  const localizeUnit = (raw: string): string => {
+    const key = normalize(raw);
+    const mapped = UNIT_MAP[key as keyof typeof UNIT_MAP];
+    if (!mapped) return raw;
+    return language === 'ru' ? mapped.ru : mapped.uz;
+  };
+  const formatItemName = (item: ShoppingItem) => {
+    const amount = item.amount !== undefined && item.amount !== null && String(item.amount).trim() !== "" ? String(item.amount) : "";
+    const unit = item.unit ? localizeUnit(String(item.unit).trim()) : "";
+    const head = [amount, unit].filter(Boolean).join(" ");
+    return head ? `${head} ${item.name}` : item.name;
   };
 
   return (
@@ -153,7 +182,7 @@ const ShoppingList = ({ shoppingList, onUpdateShoppingList }: ShoppingListProps)
                         item.checked ? "line-through text-muted-foreground" : ""
                       }`}
                     >
-                      {item.name}
+                      {formatItemName(item)}
                     </label>
                   </div>
                   <Button

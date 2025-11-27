@@ -285,9 +285,13 @@ export interface RecipeCard {
 }
 
 // ⚡ OPTIMIZED: Fetch single page with pagination
-export const fetchRecipeCards = async (page: number = 1, pageSize: number = 20): Promise<{recipes: RecipeCard[], hasNext: boolean, totalCount: number}> => {
-  const lang = getLanguage();
-  const url = `${BACKEND_API}/recipe-cards/?lang=${lang}&page=${page}&page_size=${pageSize}`;
+export const fetchRecipeCards = async (
+  page: number = 1,
+  pageSize: number = 20,
+  lang?: string
+): Promise<{ recipes: RecipeCard[]; hasNext: boolean; totalCount: number }> => {
+  const currentLang = lang || getLanguage();
+  const url = `${BACKEND_API}/recipe-cards/?lang=${currentLang}&page=${page}&page_size=${pageSize}`;
 
   console.log(`🌐 Fetching recipes: page=${page}, pageSize=${pageSize}, url=${url}`);
   
