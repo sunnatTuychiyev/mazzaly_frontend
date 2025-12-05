@@ -19,7 +19,7 @@
 //   const addedRef = useRef(false);
 //   const location = useLocation();
 //   const navigate = useNavigate();
-//   const { t } = useTranslation();
+//   const { t, language } = useTranslation();
 
 //   const loadShoppingList = async () => {
 //     const items = await fetchShoppingList();
@@ -108,7 +108,7 @@ const ShoppingListPage = () => {
   const addedRef = useRef(false);
   const location = useLocation();
   const navigate = useNavigate();
-  const { t } = useTranslation();
+  const { t, language } = useTranslation();
 
   const loadShoppingList = async () => {
     const items = await fetchShoppingList();
@@ -128,6 +128,13 @@ const ShoppingListPage = () => {
     loadShoppingList();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  // 🔄 Re-fetch list when site language changes so server returns localized units/names
+  useEffect(() => {
+    if (!requireAuth("/auth")) return;
+    loadShoppingList();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [language]);
 
   useEffect(() => {
     const run = async () => {

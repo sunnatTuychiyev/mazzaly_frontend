@@ -96,6 +96,9 @@
 //     // Shopping List
 //     "profile.recommended": "Recommended",
 //     "profile.choosePlan": "Choose a plan",
+//     "profile.currentSubscription": "Current Subscription",
+//     "profile.plan": "Plan",
+//     "profile.expiresOn": "Expires on",
 //     "profile.description": "Description",
 //     "profile.invalidSubscription":
 //       "You do not have a valid subscription. Please purchase a subscription.",
@@ -648,6 +651,9 @@ const translations = {
 
     "plan.week": "Barcha rejalar 7 kunlik bepul sinov muddatini oz ichiga oladi. Istalgan vaqtda bekor qiling.",
     "profile.choosePlan": "Rejani tanlang",
+    "profile.currentSubscription": "Joriy obuna",
+    "profile.plan": "Reja",
+    "profile.expiresOn": "Tugash sanasi",
     "profile.description": "Tavsifi",
     "profile.invalidSubscription": "Sizda amal qiluvchi obuna yo'q. Iltimos, obuna sotib oling.",
     "plan.period": "oy",
@@ -815,6 +821,9 @@ const translations = {
 
     // Shopping List
     "profile.choosePlan": "Выберите план",
+    "profile.currentSubscription": "Текущая подписка",
+    "profile.plan": "План",
+    "profile.expiresOn": "Истекает",
     "profile.description": "Описание",
 
     "profile.notConnectedTelegram": "Telegram не подключен",

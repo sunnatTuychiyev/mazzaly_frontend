@@ -177,6 +177,7 @@
 import { useEffect, useState, useCallback } from "react";
 import { fetchRecipeCards, type RecipeCard as APIRecipeCard } from "@/data/recipeCards";
 import type { Recipe } from "@/data/recipes";
+import { useTranslation } from "@/contexts/TranslationContext";
 
 type State = {
   data: Recipe[];
@@ -195,6 +196,7 @@ type Actions = {
 
 // ⚡ OPTIMIZED: Pagination + Caching Hook
 export const useRecipeCards = (): State & Actions => {
+  const { language } = useTranslation();
   const [state, setState] = useState<State>({
     data: [],
     isLoading: true,
@@ -207,8 +209,7 @@ export const useRecipeCards = (): State & Actions => {
 
   // isLoadingMore is now part of state object
 
-  // Cache to prevent repeated API calls
-  const cacheKey = 'recipes-cache';
+  const cacheKey = `recipes-cache-${language}`;
   const cacheDuration = 5 * 60 * 1000; // 5 minutes
   
   // Keep track of loaded pages to prevent re-fetching
@@ -263,7 +264,7 @@ export const useRecipeCards = (): State & Actions => {
         }
       }
 
-      const result = await fetchRecipeCards(page, 20);
+      const result = await fetchRecipeCards(page, 20, language);
       
       const mapped: Recipe[] = result.recipes.map((r) => {
         console.log(`📦 Recipe ${r.id}:`, {
@@ -333,7 +334,7 @@ export const useRecipeCards = (): State & Actions => {
     } finally {
       if (append) setState(prev => ({ ...prev, isLoadingMore: false }));
     }
-  }, [cacheKey, cacheDuration]);
+  }, [cacheKey, cacheDuration, language]);
 
   const loadMore = useCallback(async () => {
     if (state.isLoadingMore || !state.hasNext) {
@@ -364,6 +365,11 @@ export const useRecipeCards = (): State & Actions => {
   useEffect(() => {
     loadRecipes(1, false);
   }, [loadRecipes]);
+
+  // Reset loaded pages when language (cacheKey) changes
+  useEffect(() => {
+    setLoadedPages(new Set());
+  }, [cacheKey]);
 
   return {
     ...state,
