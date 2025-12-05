@@ -240,7 +240,7 @@ const Navbar = () => {
   ];
 
   return (
-    <nav className="hidden md:block bg-white shadow-sm sticky top-0 z-50">
+    <nav className="hidden md:block bg-white shadow-sm sticky top-[30px] z-50">
         <div className="container mx-auto px-4 py-3">
           <div className="flex items-center justify-between">
             {/* Left */}

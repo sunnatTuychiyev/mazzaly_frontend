@@ -8,11 +8,18 @@ import { Button } from "@/components/ui/button";
 import { Search, SlidersHorizontal, Leaf } from "lucide-react";
 import { useTranslation } from "@/contexts/TranslationContext";
 import { useRecipeCards } from "@/hooks/useRecipeCards";
+import { useSEO } from "@/hooks/useSEO";
 import type { Recipe } from "@/data/recipes";
+import "@/App.css"
 import { motion } from "framer-motion";
 import MobileBottomNavbar from "@/components/MobileBottomNavbar";
 import { useScrollWithVisibleCount } from "@/hooks/useScrollWithVisibleCount";
-import { Dialog, DialogContent, DialogHeader, DialogTitle, } from "@/components/ui/dialog";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 import { getUserSubscriptionPlan } from "@/data/recipes";
 import SimpleBannerCarousel from "./SimpleBannerCarousel";
 import { useCategories } from "@/hooks/useCategories";
@@ -26,7 +33,33 @@ const Index = () => {
   const { t, language } = useTranslation();
   const location = useLocation();
   const navigate = useNavigate();
-  const { data: rawRecipes = [], isLoading, error, hasNext, isLoadingMore, loadMore: loadMoreFromAPI } = useRecipeCards();
+  const {
+    data: rawRecipes = [],
+    isLoading,
+    error,
+    hasNext,
+    isLoadingMore,
+    loadMore: loadMoreFromAPI,
+  } = useRecipeCards();
+
+  // SEO Setup
+  useSEO({
+    title: "Healthy Recipes & Meal Planning",
+    description:
+      "Discover thousands of healthy recipes, personalized meal plans, and connect with certified nutrition experts. Start your culinary journey with Mazzaly.",
+    keywords: [
+      "recipes",
+      "meal planning",
+      "nutrition",
+      "healthy eating",
+      "diet plans",
+      "cooking",
+    ],
+    image: "https://mazzaly.uz/og-image.jpg",
+    url: "https://mazzaly.uz/",
+    canonicalUrl: "https://mazzaly.uz/",
+    type: "website",
+  });
 
   const [shuffledRecipes, setShuffledRecipes] = useState<Recipe[]>([]);
   const [filteredRecipes, setFilteredRecipes] = useState<Recipe[]>([]);
@@ -105,7 +138,9 @@ const Index = () => {
       );
     }
 
-    console.log(`🔍 Filtering: total=${shuffledRecipes.length}, filtered=${filtered.length}`);
+    console.log(
+      `🔍 Filtering: total=${shuffledRecipes.length}, filtered=${filtered.length}`
+    );
     setFilteredRecipes(filtered);
     // ✅ Don't slice here - show all loaded recipes after filtering
     setVisibleRecipes(filtered);
@@ -120,13 +155,15 @@ const Index = () => {
   };
 
   const loadMoreRecipes = useCallback(async () => {
-    console.log(`🔄 LoadMore clicked: visible=${visibleRecipes.length}, filtered=${filteredRecipes.length}, hasNext=${hasNext}`);
-    
+    console.log(
+      `🔄 LoadMore clicked: visible=${visibleRecipes.length}, filtered=${filteredRecipes.length}, hasNext=${hasNext}`
+    );
+
     if (isLoadingMore) {
       console.log(`⚠️ Already fetching, skipping...`);
       return;
     }
-    
+
     // Simplified logic: always use backend pagination
     if (hasNext) {
       console.log(`📄 Loading next page from backend...`);
@@ -134,18 +171,39 @@ const Index = () => {
         await loadMoreFromAPI();
         console.log(`✅ Next page loaded successfully`);
       } catch (e) {
-        console.error('❌ Failed to load more recipes:', e);
+        console.error("❌ Failed to load more recipes:", e);
       }
       // Note: isLoadingMore is managed by the hook, no need to set it manually
     } else {
       console.log(`🏁 No more pages available`);
     }
-  }, [isLoadingMore, hasNext, loadMoreFromAPI, visibleRecipes.length, filteredRecipes.length]);
+  }, [
+    isLoadingMore,
+    hasNext,
+    loadMoreFromAPI,
+    visibleRecipes.length,
+    filteredRecipes.length,
+  ]);
 
   return (
     <div className="min-h-screen bg-white pb-20">
+      <div className="test-mode-banner">
+        <div className="test-mode-banner-content">
+          <span>⚠️ The site is working in test mode ⚠️</span>
+          <span>⚠️ Сайт работает в тестовом режиме ⚠️</span>
+          <span>⚠️ Sayt sinov rejimida ishlamoqda ⚠️</span>
+          <span>⚠️ The site is working in test mode ⚠️</span>
+          <span>⚠️ Сайт работает в тестовом режиме ⚠️</span>
+          <span>⚠️ Sayt sinov rejimida ishlamoqda ⚠️</span>
+        </div>
+      </div>
       <Navbar />
       <div className="container px-4 py-8">
+        {/* SEO: Main heading */}
+        <h1 className="sr-only">
+          Mazzaly - Discover Healthy Recipes and Nutrition Experts
+        </h1>
+
         {/* Search & Filter - mobile */}
         <div className="flex gap-2 max-w-md mx-auto mb-6 md:hidden">
           <Link
@@ -230,7 +288,9 @@ const Index = () => {
                   disabled={isLoadingMore}
                   className="w-1/2 md:w-1/3"
                 >
-                  {isLoadingMore ? `${t('recipe.loading')}...` : `${t("showMore")}`}
+                  {isLoadingMore
+                    ? `${t("recipe.loading")}...`
+                    : `${t("showMore")}`}
                 </Button>
               </div>
             )}

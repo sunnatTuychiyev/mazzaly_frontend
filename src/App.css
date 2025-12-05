@@ -4,6 +4,42 @@
   padding: 2rem;
   text-align: center;
 }
+@keyframes scrollText {
+  0% { transform: translateX(0); }
+  100% { transform: translateX(-100%); }
+}
+
+.test-mode-banner {
+  background-color: red;
+  color: white;
+  text-align: center;
+  padding: 5px 0;
+  font-weight: 600;
+  width: 100%;
+  box-shadow: 0 3px 6px rgba(0, 0, 0, 0.16);
+  z-index: 9999;
+  padding-left: 90%;
+  letter-spacing: 0.5px;
+  font-size: 15px;
+  position: fixed;
+  height: 30px;
+  top: 0;
+  left: 0;
+  white-space: nowrap;
+  overflow: hidden;
+}
+
+.test-mode-banner-content {
+  display: inline-block;
+  animation: scrollText 100s linear infinite;
+  white-space: nowrap;
+  overflow: hidden;
+}
+
+.test-mode-banner-content span {
+  display: inline-block;
+  margin: 0 200px;
+}
 
 .logo {
   height: 6em;

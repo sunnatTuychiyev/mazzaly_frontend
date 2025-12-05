@@ -1,28 +1,124 @@
-
 <!DOCTYPE html>
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Mazzaly - Recipe Collection App</title>
-    <meta name="description" content="Organize your recipes, plan meals, and create shopping lists with our recipe collection app." />
+
+    <!-- Primary Meta Tags -->
+    <title>Mazzaly - Healthy Recipes, Meal Planning & Nutrition Experts</title>
+    <meta
+      name="title"
+      content="Mazzaly - Healthy Recipes, Meal Planning & Nutrition Experts"
+    />
+    <meta
+      name="description"
+      content="Discover 10,000+ healthy recipes, personalized meal plans, and connect with certified nutrition experts. Start your healthy journey today with Mazzaly."
+    />
+    <meta
+      name="keywords"
+      content="recipes, meal planning, nutrition, healthy eating, diet plans, cooking, nutrition experts"
+    />
     <meta name="author" content="Mazzaly" />
+    <meta name="theme-color" content="#ffffff" />
 
-    <meta property="og:title" content="Mazzaly - Recipe Collection App" />
-    <meta property="og:description" content="Organize your recipes, plan meals, and create shopping lists with our recipe collection app." />
+    <!-- Canonical URL -->
+    <link rel="canonical" href="https://mazzaly.uz/" />
+
+    <!-- Robots -->
+    <meta
+      name="robots"
+      content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1"
+    />
+    <meta
+      name="googlebot"
+      content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1"
+    />
+
+    <!-- Open Graph / Facebook -->
     <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://mazzaly.uz/" />
+    <meta
+      property="og:title"
+      content="Mazzaly - Healthy Recipes, Meal Planning & Nutrition Experts"
+    />
+    <meta
+      property="og:description"
+      content="Discover 10,000+ healthy recipes, personalized meal plans, and connect with certified nutrition experts."
+    />
+    <meta property="og:image" content="https://mazzaly.uz/og-image.jpg" />
+    <meta property="og:site_name" content="Mazzaly" />
+    <meta property="og:locale" content="en_US" />
 
+    <!-- Twitter -->
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:site" content="@panjiyevdev" />
-    <link rel="icon" href="./public/favicon.png"/>
+    <meta name="twitter:url" content="https://mazzaly.uz/" />
+    <meta
+      name="twitter:title"
+      content="Mazzaly - Healthy Recipes, Meal Planning & Nutrition Experts"
+    />
+    <meta
+      name="twitter:description"
+      content="Discover 10,000+ healthy recipes, personalized meal plans, and connect with certified nutrition experts."
+    />
+    <meta name="twitter:image" content="https://mazzaly.uz/og-image.jpg" />
+    <meta name="twitter:creator" content="@panjiyevdev" />
+
+    <!-- Mobile -->
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta
+      name="apple-mobile-web-app-status-bar-style"
+      content="black-translucent"
+    />
+    <meta name="apple-mobile-web-app-title" content="Mazzaly" />
+    <link rel="apple-touch-icon" href="./public/favicon.png" />
+
+    <!-- Icons -->
+    <link rel="icon" type="image/png" href="./public/favicon.png" />
+    <link rel="shortcut icon" href="./public/favicon.png" />
+
+    <!-- Preconnect to external resources -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="preconnect" href="https://api.mazzaly.uz" />
+    <link rel="dns-prefetch" href="https://cdn.gpteng.co" />
+
+    <!-- Preload critical resources -->
+    <link
+      rel="preload"
+      as="script"
+      href="https://telegram.org/js/telegram-web-app.js"
+    />
+
+    <!-- JSON-LD Structured Data for Organization -->
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "Organization",
+        "name": "Mazzaly",
+        "url": "https://mazzaly.uz",
+        "logo": "https://mazzaly.uz/logo.png",
+        "description": "Healthy recipes and nutrition consultation platform",
+        "sameAs": [
+          "https://twitter.com/panjiyevdev",
+          "https://instagram.com/mazzaly",
+          "https://facebook.com/mazzaly"
+        ],
+        "contactPoint": {
+          "@type": "ContactPoint",
+          "contactType": "Customer Support",
+          "url": "https://mazzaly.uz"
+        }
+      }
+    </script>
   </head>
 
   <body>
     <div id="root"></div>
-    
+
     <!-- Telegram WebApp SDK -->
     <script src="https://telegram.org/js/telegram-web-app.js"></script>
-    
+
     <!-- IMPORTANT: DO NOT REMOVE THIS SCRIPT TAG OR THIS VERY COMMENT! -->
     <script src="https://cdn.gpteng.co/gptengineer.js" type="module"></script>
     <script type="module" src="/src/main.tsx"></script>

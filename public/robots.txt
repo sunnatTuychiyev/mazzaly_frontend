@@ -1,14 +1,52 @@
+User-agent: *
+Allow: /
+Disallow: /login
+Disallow: /shopping-list
+Disallow: /dashboard
+Disallow: /planner
+Disallow: /nutrition-chat
+Disallow: /profile
+Disallow: /consultation-request/
+Disallow: /plan/
+
+# Allow search engines to crawl public pages
 User-agent: Googlebot
 Allow: /
+Disallow: /login
+Disallow: /shopping-list
+Disallow: /dashboard
+Disallow: /planner
+Disallow: /nutrition-chat
+Disallow: /profile
+Disallow: /consultation-request/
+Disallow: /plan/
 
 User-agent: Bingbot
 Allow: /
+Disallow: /login
+Disallow: /shopping-list
+Disallow: /dashboard
+Disallow: /planner
+Disallow: /nutrition-chat
+Disallow: /profile
+Disallow: /consultation-request/
+Disallow: /plan/
 
+# Allow social media crawlers to index and cache
 User-agent: Twitterbot
 Allow: /
 
 User-agent: facebookexternalhit
 Allow: /
 
-User-agent: *
+User-agent: linkedinbot
 Allow: /
+
+User-agent: whatsapp
+Allow: /
+
+# Sitemap location
+Sitemap: https://mazzaly.uz/sitemap.xml
+
+# Crawl delay (in seconds)
+Crawl-delay: 1

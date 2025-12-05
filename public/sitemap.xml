@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <!-- Home Page -->
+  <url>
+    <loc>https://mazzaly.uz/</loc>
+    <lastmod>2025-12-05</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>1.0</priority>
+  </url>
+
+  <!-- Search by Ingredients Page -->
+  <url>
+    <loc>https://mazzaly.uz/search-by-ingredients</loc>
+    <lastmod>2025-12-05</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+  </url>
+
+  <!-- Nutrition Experts Page -->
+  <url>
+    <loc>https://mazzaly.uz/nutrition-experts</loc>
+    <lastmod>2025-12-05</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+  </url>
+
+  <!-- Recipe Pages (dynamic - update programmatically) -->
+  <!-- Example recipe entries - replace with actual recipe IDs -->
+  <url>
+    <loc>https://mazzaly.uz/recipe/1</loc>
+    <lastmod>2025-12-05</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+
+  <url>
+    <loc>https://mazzaly.uz/recipe/2</loc>
+    <lastmod>2025-12-05</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+
+  <url>
+    <loc>https://mazzaly.uz/recipe/3</loc>
+    <lastmod>2025-12-05</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+
+  <!-- Expert Profile Pages (dynamic - update programmatically) -->
+  <!-- Example expert entries - replace with actual expert IDs -->
+  <url>
+    <loc>https://mazzaly.uz/expert/1</loc>
+    <lastmod>2025-12-05</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+
+  <url>
+    <loc>https://mazzaly.uz/expert/2</loc>
+    <lastmod>2025-12-05</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+
+  <!-- Note: The following routes are excluded from sitemap because they require authentication:
+       - /shopping-list
+       - /planner
+       - /dashboard
+       - /nutrition-chat
+       - /profile
+       - /consultation-request/*
+       - /plan/:planName
+       - /login (redirects authenticated users)
+  -->
+</urlset>

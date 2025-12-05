@@ -1,6 +1,7 @@
 import { experts } from "@/data/experts";
 import Navbar from "@/components/Navbar";
 import ExpertCard from "@/components/ExpertCard";
+import { useSEO } from "@/hooks/useSEO";
 import { Button } from "@/components/ui/button";
 import { Link } from "react-router-dom";
 import { Users, Heart, Target } from "lucide-react";
@@ -9,6 +10,24 @@ import MobileBottomNavbar from "@/components/MobileBottomNavbar";
 
 const NutritionExpertsPage = () => {
   const { t } = useTranslation();
+
+  // SEO Setup
+  useSEO({
+    title: "Nutrition Experts & Nutritionists",
+    description:
+      "Connect with certified nutrition experts and nutritionists. Get personalized nutrition consultation and diet plans from professional experts.",
+    keywords: [
+      "nutrition experts",
+      "nutritionists",
+      "diet plans",
+      "nutrition consultation",
+      "healthy eating advice",
+    ],
+    image: "https://mazzaly.uz/og-image.jpg",
+    url: "https://mazzaly.uz/nutrition-experts",
+    canonicalUrl: "https://mazzaly.uz/nutrition-experts",
+    type: "website",
+  });
 
   return (
     <div className="min-h-screen bg-white">

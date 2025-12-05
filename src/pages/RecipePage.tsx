@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 
 import Navbar from "@/components/Navbar";
 import RecipeDetail from "@/components/RecipeDetail";
+import { useSEO } from "@/hooks/useSEO";
 import { getRecipeById, type Recipe } from "@/data/recipes";
 import { createMealPlan } from "@/data/mealPlans";
 import { Button } from "@/components/ui/button";
@@ -31,29 +32,76 @@ const RecipePage = () => {
   const [recipe, setRecipe] = useState<Recipe | null>(null);
   const [loading, setLoading] = useState(true);
 
+  // SEO Setup - update when recipe is loaded
+  useSEO(
+    recipe
+      ? {
+          title: recipe.title,
+          description:
+            recipe.description ||
+            `Learn how to make ${recipe.title}. Easy recipe with step-by-step instructions.`,
+          keywords: [recipe.title, ...recipe.categories, "recipe", "cooking"],
+          image: recipe.image,
+          url: `https://mazzaly.uz/recipe/${id}`,
+          canonicalUrl: `https://mazzaly.uz/recipe/${id}`,
+          type: "recipe",
+          structuredData: {
+            "@context": "https://schema.org/",
+            "@type": "Recipe",
+            name: recipe.title,
+            description:
+              recipe.description || `Learn how to make ${recipe.title}`,
+            image: recipe.image,
+            recipeIngredient: recipe.ingredients?.map((ing) => ing.name) || [],
+            recipeInstructions:
+              recipe.instructions?.map((inst, i) => ({
+                "@type": "HowToStep",
+                position: i + 1,
+                text: inst,
+              })) || [],
+            prepTime: `PT${recipe.prepTime}M`,
+            cookTime: `PT${recipe.cookTime}M`,
+            totalTime: `PT${recipe.prepTime + recipe.cookTime}M`,
+            recipeYield: recipe.servings,
+            calories: recipe.nutrition?.calories || 0,
+            author: {
+              "@type": "Organization",
+              name: "Mazzaly",
+            },
+          },
+        }
+      : {
+          title: "Recipe",
+          description: "Loading recipe...",
+          url: `https://mazzaly.uz/recipe/${id}`,
+        }
+  );
+
   const [dialogOpen, setDialogOpen] = useState(false);
   const [planDate, setPlanDate] = useState(() =>
     new Date().toISOString().slice(0, 10)
   );
-  const [mealType, setMealType] = useState<"breakfast" | "lunch" | "dinner">( "dinner" );
+  const [mealType, setMealType] = useState<"breakfast" | "lunch" | "dinner">(
+    "dinner"
+  );
   const [mealTime, setMealTime] = useState("19:00");
   const [isSaving, setIsSaving] = useState(false);
 
   useEffect(() => {
     if (!id) return;
-    
+
     let cancelled = false;
-    
+
     const fetchRecipe = async () => {
       try {
         console.log(`🔍 RecipePage: Fetching recipe ${id}`);
         const data = await getRecipeById(id);
-        
+
         if (cancelled) {
           console.log(`❌ RecipePage: Request cancelled for recipe ${id}`);
           return;
         }
-        
+
         if (!data) return;
 
         if ("error" in data) {
@@ -91,7 +139,7 @@ const RecipePage = () => {
     };
 
     fetchRecipe();
-    
+
     return () => {
       cancelled = true;
       console.log(`🚫 RecipePage: Cleanup for recipe ${id}`);
@@ -103,46 +151,46 @@ const RecipePage = () => {
   };
 
   const openMealPlanDialog = () => {
-    if (!requireAuth("/login")) return; 
+    if (!requireAuth("/login")) return;
     setDialogOpen(true);
   };
 
-const handleAddMealPlan = async () => {
-  if (!recipe) return;
-  if (!requireAuth("/login")) return;
+  const handleAddMealPlan = async () => {
+    if (!recipe) return;
+    if (!requireAuth("/login")) return;
 
-  try {
-    setIsSaving(true);
-    const newPlan = await createMealPlan({
-      date: planDate,
-      type: mealType, 
-      time: mealTime,
-      recipe_id: Number(recipe.id),
-      custom_meal: null,
-    });
+    try {
+      setIsSaving(true);
+      const newPlan = await createMealPlan({
+        date: planDate,
+        type: mealType,
+        time: mealTime,
+        recipe_id: Number(recipe.id),
+        custom_meal: null,
+      });
 
-    if (newPlan) {
-      toast({ title: "✅ Reja saqlandi" });
-      setDialogOpen(false);
-      navigate(`/planner?date=${planDate}`);
-    } else {
+      if (newPlan) {
+        toast({ title: "✅ Reja saqlandi" });
+        setDialogOpen(false);
+        navigate(`/planner?date=${planDate}`);
+      } else {
+        toast({
+          variant: "destructive",
+          title: "❌ Xatolik",
+          description: "Reja saqlanmadi",
+        });
+      }
+    } catch (err: any) {
       toast({
         variant: "destructive",
-        title: "❌ Xatolik",
-        description: "Reja saqlanmadi",
+        title: "Ruxsat berilmagan",
+        description:
+          (err && err.message) || "Bu amal uchun obuna talab qilinadi.",
       });
+    } finally {
+      setIsSaving(false);
     }
-  } catch (err: any) {
-    toast({
-      variant: "destructive",
-      title: "Ruxsat berilmagan",
-      description:
-        (err && err.message) || "Bu amal uchun obuna talab qilinadi.",
-    });
-  } finally {
-    setIsSaving(false);
-  }
-};
+  };
 
   const handleSearchSimilarIngredients = () => {
     if (!recipe) return;
@@ -295,7 +343,9 @@ const handleAddMealPlan = async () => {
               >
                 <div className="flex items-center gap-1">
                   <RadioGroupItem value="breakfast" id="meal-breakfast" />
-                  <label htmlFor="meal-breakfast">{t("planner.breakfast")}</label>
+                  <label htmlFor="meal-breakfast">
+                    {t("planner.breakfast")}
+                  </label>
                 </div>
                 <div className="flex items-center gap-1">
                   <RadioGroupItem value="lunch" id="meal-lunch" />

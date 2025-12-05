@@ -398,6 +398,7 @@ import { Search } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import { Recipe } from "@/data/recipes";
+import { useSEO } from "@/hooks/useSEO";
 import MobileBottomNavbar from "@/components/MobileBottomNavbar";
 import { Link, useLocation } from "react-router-dom";
 import { useRecipeCards } from "@/hooks/useRecipeCards";
@@ -444,8 +445,9 @@ const translations = {
         count % 10 === 1 && count % 100 !== 11 ? "" : "ов"
       }`,
     noRecipes: "Рецепты не найдены",
-    noRecipesDescription: "Попробуйте другие ингредиенты или удалите некоторые из списка.",
-  }
+    noRecipesDescription:
+      "Попробуйте другие ингредиенты или удалите некоторые из списка.",
+  },
 };
 
 const LanguageProvider: React.FC<{ children: React.ReactNode }> = ({
@@ -483,6 +485,24 @@ const SearchByIngredientsPage = () => {
   const { language } = useLanguage();
   const t = translations[language as keyof typeof translations];
   const isInitialLoad = useRef(true);
+
+  // SEO Setup
+  useSEO({
+    title: "Search Recipes by Ingredients",
+    description:
+      "Search and discover recipes by the ingredients you have. Find delicious recipes based on what's in your kitchen.",
+    keywords: [
+      "recipe search",
+      "search by ingredients",
+      "ingredient search",
+      "recipe finder",
+      "cooking",
+    ],
+    image: "https://mazzaly.uz/og-image.jpg",
+    url: "https://mazzaly.uz/search-by-ingredients",
+    canonicalUrl: "https://mazzaly.uz/search-by-ingredients",
+    type: "website",
+  });
 
   useEffect(() => {
     const params = new URLSearchParams(location.search);
