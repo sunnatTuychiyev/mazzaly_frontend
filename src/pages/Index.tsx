@@ -189,10 +189,8 @@ const Index = () => {
     <div className="min-h-screen bg-white pb-20">
       <div className="test-mode-banner">
         <div className="test-mode-banner-content">
-          <span>⚠️ The site is working in test mode ⚠️</span>
           <span>⚠️ Сайт работает в тестовом режиме ⚠️</span>
           <span>⚠️ Sayt sinov rejimida ishlamoqda ⚠️</span>
-          <span>⚠️ The site is working in test mode ⚠️</span>
           <span>⚠️ Сайт работает в тестовом режиме ⚠️</span>
           <span>⚠️ Sayt sinov rejimida ishlamoqda ⚠️</span>
         </div>

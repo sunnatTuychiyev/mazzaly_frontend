@@ -31,7 +31,7 @@
 
 .test-mode-banner-content {
   display: inline-block;
-  animation: scrollText 100s linear infinite;
+  animation: scrollText 80s linear infinite;
   white-space: nowrap;
   overflow: hidden;
 }

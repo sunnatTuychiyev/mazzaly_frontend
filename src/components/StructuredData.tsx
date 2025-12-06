@@ -42,7 +42,6 @@ export const OrganizationSchema: React.FC = () => {
     description:
       "Healthy recipes and nutrition consultation platform with thousands of recipes and certified nutrition experts",
     sameAs: [
-      "https://twitter.com/panjiyevdev",
       "https://instagram.com/mazzaly",
       "https://facebook.com/mazzaly",
     ],
