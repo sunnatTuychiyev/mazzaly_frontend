@@ -919,7 +919,7 @@ const Profile = () => {
       isFree: true,
       disabled: true,
       period: "month",
-      features: ["plan.170 recipes", "plan.Shopping list"],
+      features: ["plan.Barcha Standard retseptlar to'plami", "plan.Shopping list"],
       color: "border-muted-foreground/50",
       buttonVariant: "outline" as const,
       buttonText: "Current Plan",
@@ -927,14 +927,14 @@ const Profile = () => {
     },
     {
       name: "Standard",
-      price: "399",
+      price: "30.000",
       period: "month",
       disabled: false,
       features: [
-        "plan.170 recipes",
-        "plan.30 healthy recipes",
-        "plan.AI chat consultant",
-        "plan.Ingredient search",
+        "plan.Barcha Standard retseptlar to'plami",
+        "plan.Shopping list",
+        "plan.Sun'iy intellekt bilan chat",
+        "plan.Masalliq orqali retsept topish tizimi",
       ],
       color: "border-primary",
       buttonVariant: "default" as const,
@@ -943,17 +943,17 @@ const Profile = () => {
     },
     {
       name: "Healthy",
-      price: "599",
+      price: "40.000",
       period: "month",
       popular: true,
       features: [
-        "plan.170 recipes",
-        "plan.50 premium recipes",
-        "plan.30 healthy recipes",
-        "plan.AI chat consultant",
-        "plan.Ingredient search",
+        "plan.Barcha Standard retseptlar to'plami",
         "plan.Shopping list",
-        "plan.Meal plan",
+        "plan.Sun'iy intellekt bilan chat",
+        "plan.Masalliq orqali retsept topish tizimi",
+        "plan.Ovqatlanish rejasi",
+        "plan.Shopping list",
+        "plan.Barcha Sog'lom (healthy) retseptlar to'plami"
       ],
       color: "border-amber-500 ring-2 ring-amber-500/20",
       buttonVariant: "default" as const,
@@ -1203,10 +1203,10 @@ const Profile = () => {
                 } transition-all duration-300 hover:scale-105 hover:shadow-xl bg-white`}
               >
                 {plan.popular && (
-                  <div className="absolute -top-3 left-1/2 transform -translate-x-1/2">
+                  <div className="absolute -top-1 left-1/2 transform -translate-x-1/2">
                     <Badge className="bg-gradient-to-r from-amber-400 to-yellow-500 text-white border-0 px-4 py-1 shadow-lg">
                       <Star className="w-3 h-3 mr-1 fill-current" />
-                      {t("profile.recommended")}
+                      {t("profile.your tariff")}
                     </Badge>
                   </div>
                 )}
@@ -1218,11 +1218,11 @@ const Profile = () => {
                   <div className="flex items-baseline justify-center gap-2">
                     {plan.name === "Standard" ? (
                       <>
-                        <span className="text-3xl font-bold text-gray-400 line-through">
-                          ₽{plan.price}
-                        </span>
+                        {/* <span className="text-3xl font-bold text-gray-400 line-through">
+                          {plan.price}UZS
+                        </span> */}
                         <span className="text-2xl text-green-600 font-bold">
-                          Free
+                          {plan.price} UZS
                         </span>
                       </>
                     ) : plan.isFree ? (
@@ -1232,7 +1232,7 @@ const Profile = () => {
                     ) : (
                       <>
                         <span className="text-3xl font-bold text-gray-800">
-                          ₽{plan.price}
+                          {plan.price} UZS
                         </span>
                         <span className="text-xl text-gray-600">/</span>
                         <span className="text-lg text-gray-600">

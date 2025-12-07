@@ -63,6 +63,14 @@
     <meta name="twitter:image" content="https://mazzaly.uz/og-image.jpg" />
     <meta name="twitter:creator" content="@panjiyevdev" />
 
+    <!-- Instagram / Additional Open Graph -->
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Mazzaly - Healthy Recipes & Nutrition Platform" />
+    <meta property="og:image:type" content="image/jpeg" />
+    <meta property="instagram:account" content="@mazzalyuz" />
+    <meta property="article:publisher" content="https://instagram.com/mazzalyuz" />
+
     <!-- Mobile -->
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -100,8 +108,7 @@
         "logo": "https://mazzaly.uz/logo.png",
         "description": "Healthy recipes and nutrition consultation platform",
         "sameAs": [
-          "https://twitter.com/panjiyevdev",
-          "https://instagram.com/mazzaly",
+          "https://instagram.com/mazzalyuz",
           "https://facebook.com/mazzaly"
         ],
         "contactPoint": {
@@ -135,11 +142,15 @@
   <body>
     <div id="root"></div>
 
-    <!-- Telegram WebApp SDK -->
-    <script src="https://telegram.org/js/telegram-web-app.js"></script>
+    <!-- Telegram WebApp SDK (async) -->
+    <script src="https://telegram.org/js/telegram-web-app.js" async></script>
 
-    <!-- IMPORTANT: DO NOT REMOVE THIS SCRIPT TAG OR THIS VERY COMMENT! -->
-    <script src="https://cdn.gpteng.co/gptengineer.js" type="module"></script>
+    <!-- IMPORTANT: DO NOT REMOVE THIS SCRIPT TAG OR THIS VERY COMMENT! (defer) -->
+    <script
+      src="https://cdn.gpteng.co/gptengineer.js"
+      type="module"
+      defer
+    ></script>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>
