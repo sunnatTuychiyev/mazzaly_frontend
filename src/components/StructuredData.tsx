@@ -5,11 +5,6 @@ interface BreadcrumbItem {
   url: string;
 }
 
-/**
- * BreadcrumbSchema Component
- * Renders JSON-LD breadcrumb structured data for search engines
- * Helps with navigation in search results
- */
 export const BreadcrumbSchema: React.FC<{ items: BreadcrumbItem[] }> = ({
   items,
 }) => {
@@ -80,11 +75,6 @@ export const WebsiteSchema: React.FC = () => {
   return <script type="application/ld+json">{JSON.stringify(schema)}</script>;
 };
 
-/**
- * LocalBusinessSchema Component
- * Renders JSON-LD local business structured data
- * Helpful for local SEO if applicable
- */
 export const LocalBusinessSchema: React.FC<{
   name?: string;
   description?: string;
@@ -146,11 +136,6 @@ export const FAQSchema: React.FC<{ items: FAQItem[] }> = ({ items }) => {
   return <script type="application/ld+json">{JSON.stringify(schema)}</script>;
 };
 
-/**
- * VideoSchema Component
- * Renders JSON-LD video structured data
- * Helps search engines index and understand videos
- */
 export interface VideoProps {
   name: string;
   description: string;

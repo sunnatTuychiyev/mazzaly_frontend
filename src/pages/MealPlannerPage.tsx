@@ -40,7 +40,7 @@ const MEAL_TYPES = [
   { id: "lunch", defaultTime: "12:30" },
   { id: "dinner", defaultTime: "19:00" },
 ] as const;
-type MealTypeId = typeof MEAL_TYPES[number]["id"];
+type MealTypeId = (typeof MEAL_TYPES)[number]["id"];
 
 const MealPlannerPage = () => {
   const { t, language } = useTranslation();
@@ -83,9 +83,10 @@ const MealPlannerPage = () => {
           fetchRecipeCards(1, 50),
         ]);
         setPlans(Array.isArray(plansData) ? plansData : []);
-        const list = (recipeCardPage && Array.isArray((recipeCardPage as any).recipes))
-          ? (recipeCardPage as any).recipes
-          : [];
+        const list =
+          recipeCardPage && Array.isArray((recipeCardPage as any).recipes)
+            ? (recipeCardPage as any).recipes
+            : [];
         setRecipes(list.map((r: any) => ({ id: r.id, name: r.name })));
       } catch (e) {
         setPlans([]);
@@ -103,13 +104,13 @@ const MealPlannerPage = () => {
         : "Kechki ovqat";
     }
     if (language === "ru") {
-      return id === "breakfast"
-        ? "Завтрак"
-        : id === "lunch"
-        ? "Обед"
-        : "Ужин";
+      return id === "breakfast" ? "Завтрак" : id === "lunch" ? "Обед" : "Ужин";
     }
-    return id === "breakfast" ? "Breakfast" : id === "lunch" ? "Lunch" : "Dinner";
+    return id === "breakfast"
+      ? "Breakfast"
+      : id === "lunch"
+      ? "Lunch"
+      : "Dinner";
   };
 
   const handleCreate = async () => {
@@ -121,7 +122,7 @@ const MealPlannerPage = () => {
     const newPlan = await createMealPlan({
       date: dateKey(selectedDate),
       type: addType.id,
-      time, 
+      time,
       recipe_id: recipeId ? Number(recipeId) : null,
       custom_meal: customMeal || null,
     });
@@ -151,6 +152,7 @@ const MealPlannerPage = () => {
 
   return (
     <div className="min-h-screen bg-white">
+      
       <Navbar />
       <div className="container px-4 pb-32 pt-8 md:py-8">
         <div className="mb-10 text-center">
@@ -193,7 +195,12 @@ const MealPlannerPage = () => {
                   {/* {t("planner.mealsFor", { date: format(selectedDate, "EEEE, MMMM d, yyyy") })} */}
                   {t("planner.mealsFor", {
                     date: format(selectedDate, "EEEE, d MMMM yyyy", {
-                      locale: language === "ru" ? ruLocale : language === "uz" ? uz : enUS,
+                      locale:
+                        language === "ru"
+                          ? ruLocale
+                          : language === "uz"
+                          ? uz
+                          : enUS,
                     }),
                   })}
                 </h2>
@@ -230,9 +237,13 @@ const MealPlannerPage = () => {
                       {items.length > 0 ? (
                         <ul className="space-y-1 mb-2">
                           {items.map((p) => (
-                            <li key={p.id} className="flex justify-between items-center">
+                            <li
+                              key={p.id}
+                              className="flex justify-between items-center"
+                            >
                               <span>
-                                {p.recipe ? p.recipe.name : p.custom_meal} — {p.time}
+                                {p.recipe ? p.recipe.name : p.custom_meal} —{" "}
+                                {p.time}
                               </span>
                               <Button
                                 size="sm"
@@ -279,10 +290,16 @@ const MealPlannerPage = () => {
                           <div className="space-y-3">
                             {/* Select recipe */}
                             <div className="space-y-2">
-                              <label htmlFor="recipe-id" className="text-sm font-medium">
+                              <label
+                                htmlFor="recipe-id"
+                                className="text-sm font-medium"
+                              >
                                 {t("planner.selectRecipe")}
                               </label>
-                              <Select value={recipeId} onValueChange={setRecipeId}>
+                              <Select
+                                value={recipeId}
+                                onValueChange={setRecipeId}
+                              >
                                 <SelectTrigger id="recipe-id">
                                   <SelectValue placeholder="Select" />
                                 </SelectTrigger>
@@ -298,7 +315,10 @@ const MealPlannerPage = () => {
 
                             {/* Custom meal */}
                             <div className="space-y-2">
-                              <label htmlFor="custom-meal" className="text-sm font-medium">
+                              <label
+                                htmlFor="custom-meal"
+                                className="text-sm font-medium"
+                              >
                                 {t("planner.customMeal")}
                               </label>
                               <Input
@@ -311,7 +331,10 @@ const MealPlannerPage = () => {
 
                             {/* Time */}
                             <div className="space-y-2">
-                              <label htmlFor="meal-time" className="text-sm font-medium">
+                              <label
+                                htmlFor="meal-time"
+                                className="text-sm font-medium"
+                              >
                                 {t("planner.setTime")}
                               </label>
                               <Input
@@ -329,7 +352,9 @@ const MealPlannerPage = () => {
                               disabled={isSaving}
                               className="w-full sm:w-auto"
                             >
-                              {isSaving ? t("planner.saving") : t("planner.save")}
+                              {isSaving
+                                ? t("planner.saving")
+                                : t("planner.save")}
                             </Button>
                             <Button
                               type="button"

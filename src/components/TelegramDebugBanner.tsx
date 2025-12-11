@@ -8,10 +8,8 @@ const TelegramDebugBanner = () => {
     hasToken: false,
   });
 
-  // Update debug info every second for real-time monitoring
   useEffect(() => {
     const updateDebugInfo = () => {
-      // Detailed debug logging
       console.log('🔧 TelegramDebugBanner - Detailed Check:', {
         hasWindow: typeof window !== "undefined",
         hasTelegram: typeof (window as any)?.Telegram !== "undefined",

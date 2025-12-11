@@ -1,10 +1,4 @@
-
-import { experts } from "@/data/experts";
 import Navbar from "@/components/Navbar";
-import ExpertCard from "@/components/ExpertCard";
-import { Button } from "@/components/ui/button";
-import { Link } from "react-router-dom";
-import { Users, Heart, Target } from "lucide-react";
 import { useTranslation } from "@/contexts/TranslationContext";
 import MobileBottomNavbar from "@/components/MobileBottomNavbar";
 
@@ -15,12 +9,12 @@ const NutritionExpertsPage = () => {
     <div className="min-h-screen bg-white">
       <Navbar />
       <div className="flex items-center justify-center min-h-screen bg-white">
-      <h1 className="text-6xl font-bold">
-        <span style={{ color: "#4a8c36" }}>Soon</span>
-        <span className="text-black">...</span>
-      </h1>
-    </div>
-     {/* Mobil pastki navbar */}
+        <h1 className="text-6xl font-bold">
+          <span style={{ color: "#4a8c36" }}>Coming Soon</span>
+          <span className="text-black">...</span>
+        </h1>
+      </div>
+      {/* Mobil pastki navbar */}
       <MobileBottomNavbar />
     </div>
   );

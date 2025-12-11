@@ -10,7 +10,7 @@ import { useTranslation } from "@/contexts/TranslationContext";
 import { useRecipeCards } from "@/hooks/useRecipeCards";
 import { useSEO } from "@/hooks/useSEO";
 import type { Recipe } from "@/data/recipes";
-import "@/App.css"
+// import "@/App.css"
 import { motion } from "framer-motion";
 import MobileBottomNavbar from "@/components/MobileBottomNavbar";
 import { useScrollWithVisibleCount } from "@/hooks/useScrollWithVisibleCount";
@@ -187,14 +187,6 @@ const Index = () => {
 
   return (
     <div className="min-h-screen bg-white pb-20">
-      <div className="test-mode-banner">
-        <div className="test-mode-banner-content">
-          <span>⚠️ Сайт работает в тестовом режиме ⚠️</span>
-          <span>⚠️ Sayt sinov rejimida ishlamoqda ⚠️</span>
-          <span>⚠️ Сайт работает в тестовом режиме ⚠️</span>
-          <span>⚠️ Sayt sinov rejimida ishlamoqda ⚠️</span>
-        </div>
-      </div>
       <Navbar />
       <div className="container px-4 py-8">
         {/* SEO: Main heading */}

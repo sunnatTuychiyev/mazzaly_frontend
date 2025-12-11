@@ -1,43 +1,3 @@
-// import { Navigate, useLocation } from "react-router-dom";
-// import { useToast } from "@/hooks/use-toast";
-// import { useTranslation } from "@/contexts/TranslationContext";
-// import { getUserSubscriptionPlan } from "@/data/recipes";
-// import Cookies from "js-cookie";
-
-// interface ProtectedRouteProps {
-//   children: JSX.Element;
-//   requireSubscription?: string[];
-// }
-
-// const ProtectedRoute = ({ children, requireSubscription }: ProtectedRouteProps) => {
-//   const { t } = useTranslation();
-//   const { toast } = useToast();
-//   const location = useLocation();
-//   const isAuthenticated = !!Cookies.get("user"); // Autentifikatsiyani tekshirish
-//   const userSubscriptionPlan = getUserSubscriptionPlan();
-
-//   // Agar foydalanuvchi autentifikatsiya qilinmagan bo'lsa
-//   if (!isAuthenticated) {
-//     return <Navigate to="/login" state={{ from: location }} replace />;
-//   }
-
-//   // Agar requireSubscription belgilangan bo'lsa va foydalanuvchi obunasi mos kelmasa
-//   if (requireSubscription && !requireSubscription.includes(userSubscriptionPlan)) {
-//     toast({
-//       variant: "destructive",
-//       title: t("recipeCard.accessDenied"),
-//       description: t("recipeCard.accessDeniedDesc", {
-//         plan: t(`common.${requireSubscription[0] || "premium"}`),
-//       }),
-//     });
-//     return <Navigate to="/profile" replace />;
-//   }
-
-//   return children;
-// };
-
-// export default ProtectedRoute;
-
 import { Navigate, useLocation } from "react-router-dom";
 import { ReactNode, useEffect, useState } from "react";
 import Cookies from "js-cookie";
@@ -45,13 +5,8 @@ import { getAccessToken, getSubscriptionPlan, isTelegramMiniApp, authFetch } fro
 
 type Props = {
   children: ReactNode;
-  /** Agar subscription kerak bo‘lsa, masalan: ["healthy","premium"] */
   requireSubscription?: Array<"standard" | "healthy" | "premium">;
-  /**
-   * Backend ruxsatini tekshiradigan soddalashtirilgan endpoint.
-   * Masalan planner uchun: "meal-plan/"
-   * Komponent o‘zi ?lang= qo‘shib yuboradi.
-   */
+
   probeUrl?: string;
 };
 

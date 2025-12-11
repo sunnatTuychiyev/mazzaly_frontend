@@ -3,7 +3,6 @@ import Navbar from "@/components/Navbar";
 import ExpertCard from "@/components/ExpertCard";
 import { useSEO } from "@/hooks/useSEO";
 import { Button } from "@/components/ui/button";
-import { Link } from "react-router-dom";
 import { Users, Heart, Target } from "lucide-react";
 import { useTranslation } from "@/contexts/TranslationContext";
 import MobileBottomNavbar from "@/components/MobileBottomNavbar";
